@@ -133,7 +133,8 @@ const students = [
   {name:"Frandy", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
   {name:"Jaylan", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
   {name:"Julie", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
-  {name:"Moserat", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"}
+  {name:"Moserat", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
+  {name:"Jose", intro:0, movement:0, sensors:0, puzzles:0, flags:0, next:"Intro · Line"}
 ];
 function power(s) {
   return 40 * (s.movement / 10) + 25 * (s.intro / 3) + 25 * (s.sensors / 10) + 10 * (s.puzzles / 10);
@@ -199,7 +200,7 @@ function render() {
     </article>`;
   }).join("");
   requestAnimationFrame(() => document.querySelectorAll(".bar").forEach(b => b.style.width = b.dataset.w + "%"));
-  document.getElementById("note").textContent = "CS1, Nov 30, 2026, from the saved FTCsim progress page. Pit score = 40% movement + 25% intro + 25% sensors + 10% puzzles, each scaled to the full course. 9 drivers finished movement. Everyone on the board has cleared Intro. Sensors leaders: Avery (10), Melanie (6), Santiago (5), Antonia (4), Owen (1), Dioner (1). Avery has started FTC Puzzles. Reed has a flag on Movement Helix and Santiago has one on Movement Square, even though both cleared Movement. Names match the roster.";
+  document.getElementById("note").textContent = "CS1, Nov 30, 2026, from the saved FTCsim progress page. Pit score = 40% movement + 25% intro + 25% sensors + 10% puzzles, each scaled to the full course. 9 drivers finished movement. 18 of 19 have cleared Intro; Jose just joined and is at the start line. Sensors leaders: Avery (10), Melanie (6), Santiago (5), Antonia (4), Owen (1), Dioner (1). Avery has started FTC Puzzles. Reed has a flag on Movement Helix and Santiago has one on Movement Square, even though both cleared Movement. Names match the roster.";
   burst();
 }
 document.getElementById("modes").addEventListener("click", e => {

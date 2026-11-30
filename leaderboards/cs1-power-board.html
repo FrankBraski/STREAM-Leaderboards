@@ -142,24 +142,25 @@
 
 <script>
 const students = [
-  {name:"Antonia", min:730, skills:21, leveled:5, prof:1, avg:null, pct:24},
-  {name:"Avery", min:110, skills:6, leveled:6, prof:6, avg:null, pct:8},
-  {name:"Catherine", min:294, skills:41, leveled:39, prof:38, avg:null, pct:25},
-  {name:"Cooper", min:98, skills:3, leveled:2, prof:2, avg:null, pct:5},
-  {name:"Dioner", min:607, skills:20, leveled:15, prof:15, avg:null, pct:14},
-  {name:"Eden", min:714, skills:61, leveled:61, prof:61, avg:null, pct:100},
-  {name:"Frandy", min:280, skills:47, leveled:47, prof:46, avg:null, pct:46},
-  {name:"Jaylan", min:136, skills:11, leveled:9, prof:9, avg:null, pct:20},
-  {name:"Joseph", min:520, skills:10, leveled:6, prof:2, avg:null, pct:16},
-  {name:"Juan", min:148, skills:23, leveled:22, prof:18, avg:null, pct:6},
-  {name:"Julie", min:316, skills:17, leveled:16, prof:12, avg:null, pct:25},
-  {name:"Karter", min:160, skills:13, leveled:5, prof:3, avg:null, pct:8},
-  {name:"Kelsie", min:310, skills:47, leveled:36, prof:31, avg:null, pct:50},
-  {name:"Melanie", min:894, skills:61, leveled:61, prof:61, avg:null, pct:100},
-  {name:"Moserat", min:126, skills:7, leveled:5, prof:4, avg:null, pct:6},
-  {name:"Owen", min:252, skills:14, leveled:9, prof:7, avg:null, pct:16},
-  {name:"Reed", min:898, skills:57, leveled:37, prof:21, avg:null, pct:44},
-  {name:"Santiago", min:250, skills:30, leveled:23, prof:8, avg:null, pct:26}
+  {name:"Antonia", min:730, skills:21, leveled:5, prof:1, avg:41, pct:24},
+  {name:"Avery", min:110, skills:6, leveled:6, prof:6, avg:45, pct:8},
+  {name:"Catherine", min:294, skills:41, leveled:39, prof:38, avg:78, pct:25},
+  {name:"Cooper", min:98, skills:3, leveled:2, prof:2, avg:18, pct:5},
+  {name:"Dioner", min:607, skills:20, leveled:15, prof:15, avg:51, pct:14},
+  {name:"Eden", min:714, skills:61, leveled:61, prof:61, avg:100, pct:100},
+  {name:"Frandy", min:280, skills:47, leveled:47, prof:46, avg:100, pct:46},
+  {name:"Jaylan", min:136, skills:11, leveled:9, prof:9, avg:42, pct:20},
+  {name:"Jose", min:0, skills:0, leveled:0, prof:0, avg:null, pct:0},
+  {name:"Joseph", min:520, skills:10, leveled:6, prof:2, avg:28, pct:16},
+  {name:"Juan", min:148, skills:23, leveled:22, prof:18, avg:53, pct:6},
+  {name:"Julie", min:316, skills:17, leveled:16, prof:12, avg:50, pct:25},
+  {name:"Karter", min:160, skills:13, leveled:5, prof:3, avg:23, pct:8},
+  {name:"Kelsie", min:310, skills:47, leveled:36, prof:31, avg:70, pct:53},
+  {name:"Melanie", min:894, skills:61, leveled:61, prof:61, avg:100, pct:100},
+  {name:"Moserat", min:126, skills:7, leveled:5, prof:4, avg:36, pct:6},
+  {name:"Owen", min:252, skills:14, leveled:9, prof:7, avg:33, pct:16},
+  {name:"Reed", min:898, skills:57, leveled:37, prof:21, avg:48, pct:44},
+  {name:"Santiago", min:250, skills:30, leveled:23, prof:8, avg:31, pct:26}
 ];
 
 const MAX = {
@@ -242,7 +243,7 @@ function render() {
     document.querySelectorAll(".bar").forEach(b => b.style.width = b.dataset.w + "%");
   });
   document.getElementById("note").textContent =
-    `Ranking by ${spec.label}. Power score = 35% skills to proficient+ + 20% skills leveled up + 20% assignment completion + 15% average score (blank averages count as 0) + 10% time on task, each scaled to the class high. Activity window is Aug 3–Nov 30, 2026 and includes work outside class courses. Assignment export is all-time. A blank average means Khan had no scored exercise average, not that the student did nothing. The Nov 30 Khan assignment export had no average-score column, so averages are blank for everyone in this refresh.`;
+    `Ranking by ${spec.label}. Power score = 35% skills to proficient+ + 20% skills leveled up + 20% assignment completion + 15% average score (blank averages count as 0) + 10% time on task, each scaled to the class high. Activity window is Aug 3–Nov 30, 2026 and includes work outside class courses. Assignment export is all-time. A blank average means Khan had no scored exercise average, not that the student did nothing.`;
   burst();
 }
 
