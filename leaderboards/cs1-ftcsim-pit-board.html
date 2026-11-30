@@ -90,7 +90,7 @@
 <body>
 <div class="wrap has-moneyball">
 <div class="side">
-<div class="kicker">DONOVAN CATHOLIC · CS1 · 2026–2027 · OCT 1</div>
+<div class="kicker">DONOVAN CATHOLIC · CS1 · 2026–2027 · NOV 30</div>
 <h1>CS1 <span>PIT BOARD</span></h1>
 <p class="sub">Saved FTCsim progress for Computer Science 1. A check counts. A flagged puzzle is stuck and still open. Switch a lane to re-rank.</p>
 <div class="pills" id="modes">
@@ -116,23 +116,24 @@
 
 <script>
 const students = [
-  {name:"Avery W", intro:3, movement:10, sensors:5, puzzles:0, flags:0, next:"Sensors · Navigation"},
-  {name:"Dioner G", intro:3, movement:10, sensors:1, puzzles:0, flags:0, next:"Sensors · Multicolor"},
-  {name:"Santi P", intro:3, movement:10, sensors:1, puzzles:0, flags:1, next:"Sensors · Multicolor"},
-  {name:"Juan S", intro:3, movement:10, sensors:0, puzzles:0, flags:0, next:"Sensors · Color Sense"},
-  {name:"Kelsie N", intro:3, movement:8, sensors:0, puzzles:0, flags:0, next:"Movement · Around the World"},
-  {name:"Owen P", intro:3, movement:7, sensors:0, puzzles:0, flags:0, next:"Movement · Helix"},
-  {name:"Catherine R", intro:3, movement:6, sensors:0, puzzles:0, flags:0, next:"Movement · Turn Test"},
-  {name:"Reed P", intro:3, movement:5, sensors:0, puzzles:0, flags:0, next:"Movement · Square"},
-  {name:"Karter B", intro:3, movement:5, sensors:0, puzzles:0, flags:0, next:"Movement · Square"},
-  {name:"Cooper W", intro:3, movement:4, sensors:0, puzzles:0, flags:0, next:"Movement · L"},
-  {name:"Joseph W", intro:3, movement:4, sensors:0, puzzles:0, flags:0, next:"Movement · L"},
-  {name:"Julie O", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
-  {name:"Mosey N", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
-  {name:"Eden E", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
-  {name:"Jaylan E", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
-  {name:"Melanie I", intro:2, movement:2, sensors:0, puzzles:0, flags:0, next:"Intro · Half Moon"},
-  {name:"Antonia L", intro:1, movement:2, sensors:0, puzzles:0, flags:0, next:"skipped Line. jumped to Half Moon", vibe:"🌀 Started in the middle"}
+  {name:"Avery", intro:3, movement:10, sensors:10, puzzles:1, flags:0, next:"Puzzles · Bridge"},
+  {name:"Melanie", intro:3, movement:10, sensors:6, puzzles:0, flags:0, next:"Sensors · Distance Sense"},
+  {name:"Santiago", intro:3, movement:10, sensors:5, puzzles:0, flags:1, next:"Sensors · Navigation"},
+  {name:"Antonia", intro:3, movement:10, sensors:4, puzzles:0, flags:0, next:"Sensors · Connection"},
+  {name:"Dioner", intro:3, movement:10, sensors:1, puzzles:0, flags:0, next:"Sensors · Multicolor"},
+  {name:"Owen", intro:3, movement:10, sensors:1, puzzles:0, flags:0, next:"Sensors · Multicolor"},
+  {name:"Eden", intro:3, movement:10, sensors:0, puzzles:0, flags:0, next:"Sensors · Color Sense"},
+  {name:"Juan", intro:3, movement:10, sensors:0, puzzles:0, flags:0, next:"Sensors · Color Sense"},
+  {name:"Reed", intro:3, movement:10, sensors:0, puzzles:0, flags:1, next:"Sensors · Color Sense"},
+  {name:"Kelsie", intro:3, movement:8, sensors:0, puzzles:0, flags:0, next:"Movement · Around the World"},
+  {name:"Joseph", intro:3, movement:7, sensors:0, puzzles:0, flags:0, next:"Movement · Helix"},
+  {name:"Catherine", intro:3, movement:6, sensors:0, puzzles:0, flags:0, next:"Movement · Turn Test"},
+  {name:"Karter", intro:3, movement:5, sensors:0, puzzles:0, flags:0, next:"Movement · Square"},
+  {name:"Cooper", intro:3, movement:4, sensors:0, puzzles:0, flags:0, next:"Movement · L"},
+  {name:"Frandy", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
+  {name:"Jaylan", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
+  {name:"Julie", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
+  {name:"Moserat", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"}
 ];
 function power(s) {
   return 40 * (s.movement / 10) + 25 * (s.intro / 3) + 25 * (s.sensors / 10) + 10 * (s.puzzles / 10);
@@ -198,7 +199,7 @@ function render() {
     </article>`;
   }).join("");
   requestAnimationFrame(() => document.querySelectorAll(".bar").forEach(b => b.style.width = b.dataset.w + "%"));
-  document.getElementById("note").textContent = "CS1, Oct 1, 2026, from the saved FTCsim progress page. Pit score = 40% movement + 25% intro + 25% sensors + 10% puzzles, each scaled to the full course. Four drivers finished movement: Avery W, Dioner G, Santi P, and Juan S. Avery is the only one deep into sensors (5). Santi has a flag on Movement Square even though that track is otherwise cleared. Nobody has started FTC Puzzles. Antonia skipped Line and Rearward and started at Half Moon. Names match the roster.";
+  document.getElementById("note").textContent = "CS1, Nov 30, 2026, from the saved FTCsim progress page. Pit score = 40% movement + 25% intro + 25% sensors + 10% puzzles, each scaled to the full course. 9 drivers finished movement. Everyone on the board has cleared Intro. Sensors leaders: Avery (10), Melanie (6), Santiago (5), Antonia (4), Owen (1), Dioner (1). Avery has started FTC Puzzles. Reed has a flag on Movement Helix and Santiago has one on Movement Square, even though both cleared Movement. Names match the roster.";
   burst();
 }
 document.getElementById("modes").addEventListener("click", e => {

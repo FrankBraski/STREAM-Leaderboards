@@ -109,7 +109,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
     <div>
       <div class="eyebrow">DONOVAN CATHOLIC</div>
       <h1>MIDDLE SCHOOL STREAM<br><span class="accent">HIGH SCORES</span></h1>
-      <div class="sub" id="sub">Khan Academy · Aug 2 – Oct 1, 2026</div>
+      <div class="sub" id="sub">Khan Academy · Aug 3 – Nov 30, 2026</div>
     </div>
     <div class="controls">
       <button class="primary" id="replay">▶ REPLAY</button>
@@ -165,14 +165,14 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
     <label class="btn" for="fXlsx">Load assignment scores (.csv or .xlsx)</label><input type="file" id="fXlsx" accept=".xlsx,.csv" hidden>
     <span id="status"></span>
   </div>
-  <button id="reset">Reset to Oct 1 data</button>
+  <button id="reset">Reset to Nov 30 data</button>
   <button id="close" style="margin-left:8px">Close</button>
 </aside>
 
 <script>
 // Student names are kept as first name + last initial so full names are never stored or shown.
 const shortName = n => { n = String(n).replace(/\s+/g,' ').trim(); const m = n.match(/^\((.+?)\)\s*(.+)$/); const p = m ? [m[1], ...m[2].split(' ').slice(1)] : n.split(' '); return p[0] + (p.length > 1 ? ' ' + p[1][0] : ''); };
-const SAMPLE = {"range": "Aug 2 – Oct 1, 2026", "students": [{"name": "Alex D", "min": 6, "lvl": 0, "pro": 0, "done": 0, "avg": null}, {"name": "Alan G", "min": 180, "lvl": 4, "pro": 4, "done": 4, "avg": null}, {"name": "Azu D", "min": 137, "lvl": 4, "pro": 4, "done": 4, "avg": null}, {"name": "Camilla D", "min": 355, "lvl": 30, "pro": 30, "done": 24, "avg": 19}, {"name": "Dax C", "min": 121, "lvl": 21, "pro": 21, "done": 0, "avg": null}, {"name": "Gabriela D", "min": 129, "lvl": 0, "pro": 0, "done": 12, "avg": null}, {"name": "Juddy B", "min": 281, "lvl": 16, "pro": 16, "done": 0, "avg": null}, {"name": "Nyomi J", "min": 97, "lvl": 2, "pro": 2, "done": 0, "avg": null}, {"name": "Obed L", "min": 139, "lvl": 5, "pro": 2, "done": 1, "avg": null}]};
+const SAMPLE = {"range": "Aug 3 – Nov 30, 2026", "students": [{"name": "Alan", "min": 210, "lvl": 27, "pro": 11, "done": 8, "avg": null}, {"name": "Azu", "min": 27, "lvl": 1, "pro": 1, "done": 1, "avg": null}, {"name": "Camilla", "min": 515, "lvl": 32, "pro": 32, "done": 27, "avg": null}, {"name": "Dax", "min": 18, "lvl": 7, "pro": 7, "done": 3, "avg": null}, {"name": "Gabriela", "min": 59, "lvl": 1, "pro": 1, "done": 1, "avg": null}, {"name": "Juddy", "min": 73, "lvl": 5, "pro": 4, "done": 16, "avg": null}, {"name": "Nyomi", "min": 57, "lvl": 2, "pro": 1, "done": 10, "avg": null}, {"name": "Obed", "min": 123, "lvl": 9, "pro": 9, "done": 25, "avg": null}]};
 const KEYS = ['min','lvl','pro','done'];
 const ROUNDS = ['TIME ON TASK','SKILLS LEVELED UP','SKILLS PROFICIENT+','ASSIGNMENTS DONE'];
 const ROW_H = 58, ROUND_MS = 2200;
@@ -371,7 +371,7 @@ function saveSettings(){ store.set('settings', settings); build(); }
 $('topN').onchange = e=>{ settings.topN=+e.target.value; saveSettings(); };
 $('nameStyle').onchange = e=>{ settings.nameStyle=e.target.value; saveSettings(); };
 [0,1,2,3].forEach(i=> $('w'+i).onchange = e=>{ settings.w[i]=Math.max(0,+e.target.value||0); saveSettings(); });
-$('reset').onclick = ()=>{ data=SAMPLE; store.set('data',null); $('status').textContent='Back to the Oct 1 data.'; build(); };
+$('reset').onclick = ()=>{ data=SAMPLE; store.set('data',null); $('status').textContent='Back to the Nov 30 data.'; build(); };
 $('replay').onclick = build;
 $('gear').onclick = ()=>{ const o=$('drawer').classList.toggle('open'); $('gear').setAttribute('aria-expanded',o); };
 $('close').onclick = ()=>{ $('drawer').classList.remove('open'); $('gear').setAttribute('aria-expanded','false'); };

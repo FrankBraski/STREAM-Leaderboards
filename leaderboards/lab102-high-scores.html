@@ -196,7 +196,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
   </div>
   <p class="note">Roast mode (🌶️ or Ctrl+Shift+R) is off by default. It only shows upward, class-level asides — never a roast of a person.</p>
   <p id="status"></p>
-  <button id="reset">Reset to Nov 16 data</button>
+  <button id="reset">Reset to Nov 30 data</button>
   <button id="close" style="margin-left:8px">Close</button>
 </aside>
 
@@ -219,8 +219,8 @@ const WLABELS = ["item completed", "item gained this week", "FTCsim puzzle", "5C
 const LEGEND = ["Items completed", "This week's gain", "FTCsim progress", "5C medals"];
 const AWARDS = [{"title": "ITEMS CHAMPION", "key": "khan", "fmt": "{} items completed"}, {"title": "HOT STREAK", "key": "gain", "fmt": "{} items gained this week"}, {"title": "FTCSIM ACE", "key": "ftc", "fmt": "{} Intro + Movement puzzles"}, {"title": "MEDAL MASTER", "key": "medals", "fmt": "{} of the 5C medals"}];
 const SAMPLE = {
-  range: "Updated Mon Nov 16, 1:20 PM ET",
-  students: [{"name": "Antarix", "khan": 22, "assigned": 94, "gain": 9, "medals": 2, "stickers": ["Curiosity", "Courage"], "ftc": 8, "ftcIntro": 3, "ftcMove": 5}, {"name": "Lucia", "khan": 59, "assigned": 94, "gain": 40, "medals": 4, "stickers": ["Curiosity", "Competence", "Confidence", "Courage"], "ftc": 10, "ftcIntro": 3, "ftcMove": 7}, {"name": "Mateo", "khan": 1, "assigned": 94, "gain": 1, "medals": 1, "stickers": ["Curiosity"], "ftc": 7, "ftcIntro": 3, "ftcMove": 4}, {"name": "Owen", "khan": 27, "assigned": 94, "gain": 0, "medals": 0, "stickers": [], "ftc": 13, "ftcIntro": 3, "ftcMove": 10}],
+  range: "Updated Mon Nov 30, 12:45 PM ET",
+  students: [{"name": "Antarix", "khan": 22, "assigned": 151, "gain": 9, "medals": 2, "stickers": ["Curiosity", "Courage"], "ftc": 8, "ftcIntro": 3, "ftcMove": 5}, {"name": "Lucia", "khan": 62, "assigned": 151, "gain": 40, "medals": 4, "stickers": ["Curiosity", "Competence", "Confidence", "Courage"], "ftc": 10, "ftcIntro": 3, "ftcMove": 7}, {"name": "Mateo", "khan": 19, "assigned": 151, "gain": 19, "medals": 1, "stickers": ["Curiosity"], "ftc": 7, "ftcIntro": 3, "ftcMove": 4}, {"name": "Owen", "khan": 27, "assigned": 151, "gain": 0, "medals": 0, "stickers": [], "ftc": 13, "ftcIntro": 3, "ftcMove": 10}],
   loot: null
 };
 const ROW_H_BASE = 58, ROW_H_ROAST = 76, ROUND_MS = 2200;
@@ -455,7 +455,7 @@ function syncInputs(){
 function saveSettings(){ store.set('settings', settings); build(); lootP = null; }
 $('topN').onchange = e=>{ settings.topN=+e.target.value; saveSettings(); };
 $('nameStyle').onchange = e=>{ settings.nameStyle=e.target.value; saveSettings(); };
-$('reset').onclick = ()=>{ data=SAMPLE; store.set('data',null); store.set('settings',null); settings = {topN:999, nameStyle:'first', w:DEFAULT_W.slice()}; syncInputs(); $('status').textContent='Back to the Nov 16 data.'; lootP=null; build(); };
+$('reset').onclick = ()=>{ data=SAMPLE; store.set('data',null); store.set('settings',null); settings = {topN:999, nameStyle:'first', w:DEFAULT_W.slice()}; syncInputs(); $('status').textContent='Back to the Nov 30 data.'; lootP=null; build(); };
 $('replay').onclick = ()=>{ lootP=null; try{ if (data.loot) sessionStorage.removeItem(data.loot.latch); }catch(e){} build(); };
 $('gear').onclick = ()=>{ const o=$('drawer').classList.toggle('open'); $('gear').setAttribute('aria-expanded',o); };
 $('close').onclick = ()=>{ $('drawer').classList.remove('open'); $('gear').setAttribute('aria-expanded','false'); };
