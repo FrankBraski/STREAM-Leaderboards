@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboRAMs Code Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+/* VOICE occasion: a high-energy midterm review game show for high school CS1 and CS2 students
+   IDEA a code editor turned game board: a terminal prompt launches the round, syntax colors mark categories and teams
+   PICTURE the six-column board in an editor-dark frame, category headers colored like syntax highlighting
+   COLOUR editor ink-black ground, navy panels, Rams gold point values, syntax colors (blue, green, orange, violet, cyan, rose)
+   TYPE JetBrains Mono for headings, tiles, scores and code + Atkinson Hyperlegible for questions read from across a classroom
+   LAYOUT laptop: title row with class switch, board full width, scoreboard under it; phone: board as category rows, scores stacked */
+:root{color-scheme:dark;--bg:#0a0f1e;--panel:#131a30;--panel2:#1b2442;--line:#2a3560;--ink:#eef2ff;--dim:#9aa7cf;--J:#0B1FD1;--Jd:#08168f;--Jg:#FFCC00;--R:#D72600;--Y:#ECD407;--G:#18862F;--B:#0956BF;--used:#0d1326}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:var(--panel2);color:var(--ink)}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,.tile:focus-visible,a:focus-visible,.flash:focus-visible{outline:3px solid var(--Y);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font:800 clamp(26px,4vw,42px)/1.05 "JetBrains Mono",ui-monospace,monospace;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--Y)}
+.sub{margin:4px 0 0;color:var(--dim);font-size:15px}
+.hdr{display:flex;flex-wrap:wrap;gap:8px}
+.seg,nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px}
+.seg button{min-height:40px;font-family:"JetBrains Mono",ui-monospace,monospace;background:transparent}
+.seg button[aria-pressed=true]{background:var(--B);color:#fff}
+nav a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a[aria-current=page]{background:var(--Y);color:#1b1400}
+.frame{background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.term{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:#0e1427;border-bottom:2px solid var(--line);font:500 15px/1.4 "JetBrains Mono",ui-monospace,monospace;color:var(--dim)}
+.term .dots{display:flex;gap:6px;margin-right:6px}
+.term .dots i{width:12px;height:12px;border-radius:50%;background:var(--R)}
+.term .dots i:nth-child(2){background:var(--Y)}.term .dots i:nth-child(3){background:var(--G)}
+.term .p{color:var(--Y)}
+.term .caret{display:inline-block;width:10px;height:18px;background:var(--ink);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.term .caret{animation:none}}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px;background:#03040b}
+.col{display:grid;grid-template-rows:auto repeat(5,1fr);gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:72px;padding:8px 6px;border-radius:6px;background:var(--J);color:#fff;text-transform:uppercase;text-shadow:2px 2px 0 #000;font:800 clamp(12px,1.25vw,16px)/1.2 "JetBrains Mono",ui-monospace,monospace}
+.cat small{color:var(--Jg);font-size:12px;font-weight:700}
+.tile{display:flex;align-items:center;justify-content:center;min-height:clamp(54px,8.2vh,84px);border-radius:6px;background:radial-gradient(ellipse at center,#1d38f2 0%,var(--J) 72%);border:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);font:800 clamp(24px,3vw,40px)/1 "JetBrains Mono",ui-monospace,monospace;color:var(--Jg);text-shadow:3px 3px 0 #000;padding:0}
+.tile:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tile.used{background:var(--Jd);color:transparent;text-shadow:none}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--c);color:var(--tc);border-radius:16px;padding:12px 14px;border:3px solid #F4F1E8}
+.team .dot{width:20px;height:30px;border-radius:50%;background:#FFFDF6;transform:rotate(-20deg);grid-row:span 2}
+.team input{background:transparent;border:0;border-bottom:1px dashed currentColor;font:700 17px/1.3 "JetBrains Mono",ui-monospace,monospace;padding:2px 0;width:100%}
+.team .pts{font:800 clamp(28px,3.2vw,38px)/1 "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.team .adj{grid-column:1/-1;display:flex;gap:6px}
+.team .adj button{flex:1;min-height:40px;padding:0 8px;background:rgba(0,0,0,.28);color:inherit;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.tools .count{display:flex;gap:4px;align-items:center;color:var(--dim);font-size:15px}
+.tools .count button{min-width:44px;padding:0}
+.tools .count button[aria-pressed=true]{background:var(--Y);color:#1b1400}
+.grow{flex:1}
+.go{background:var(--Y);color:#1b1400}
+.note{color:var(--dim);font-size:14px;margin:14px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(4,7,18,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.overlay.on{display:flex}
+.card{width:min(980px,100%);max-height:100%;overflow:auto;background:var(--panel);border:3px solid var(--Y);border-radius:22px;padding:clamp(16px,min(3vw,3.2vh),34px)}
+.card .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--dim);font-weight:700}
+.card .top b{color:var(--Y);font:800 24px/1 "JetBrains Mono",ui-monospace,monospace}
+.power{display:none;background:linear-gradient(#111,#111) padding-box,linear-gradient(90deg,var(--R) 0 25%,var(--Y) 25% 50%,var(--G) 50% 75%,var(--B) 75%) border-box;border:3px solid transparent;color:#fff;border-radius:10px;padding:4px 12px;font:800 14px/1.3 "JetBrains Mono",ui-monospace,monospace}
+.power.on{display:inline-block}
+.q{font-size:clamp(24px,3.2vw,38px);line-height:1.2;font-weight:700;margin:16px 0;text-wrap:balance}
+.q.short{font-size:clamp(22px,2.6vw,30px);margin:10px 0 12px}
+pre.code{margin:0 0 16px;background:#0a0f1e;border:1px solid var(--line);border-left:5px solid var(--B);border-radius:12px;padding:14px 18px;overflow:auto;font:600 clamp(15px,min(2.1vw,2.6vh),25px)/1.42 "JetBrains Mono",ui-monospace,monospace;color:#dfe6ff;tab-size:4}
+.a{display:none;background:#0d1530;border-left:6px solid var(--G);border-radius:12px;padding:14px 18px;font-size:clamp(20px,2.5vw,30px);font-weight:700;white-space:pre-line}
+.a.out .v{font-family:"JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap}
+.why{display:block;margin-top:8px;font:400 clamp(16px,1.8vw,21px)/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--dim)}
+.a.on{display:block}
+.timer{height:12px;background:#0d1530;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.timer div{height:100%;width:100%;background:var(--G);transition:width .25s linear}
+.trow{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+.award{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:16px}
+.award .t{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1530;border-radius:12px;padding:8px;border-top:5px solid var(--c)}
+.award .t span{grid-column:1/-1;font-weight:700;font-size:15px}
+.award .ok{background:var(--G);color:#fff}
+.award .no{background:var(--R);color:#fff}
+.award input{grid-column:1/-1;min-height:40px;border-radius:8px;border:1px solid #4a5a94;background:var(--panel);padding:0 10px;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#cards .stage{display:grid;place-items:center;margin:8px 0}
+.flash{width:min(820px,100%);min-height:320px;border-radius:24px;background:var(--panel);border:3px solid var(--c,var(--line));display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(20px,4vw,40px);text-align:center;cursor:pointer}
+.flash small{color:var(--dim);font-weight:700}
+.flash .face{font-size:clamp(22px,3vw,32px);line-height:1.25;font-weight:700;text-wrap:balance;white-space:pre-line}
+.flash pre.code{text-align:left;margin:0;font-size:clamp(15px,1.9vw,21px)}
+.flash.back .face{color:var(--ink)}
+.flash.back .face.out .v{font-family:"JetBrains Mono",ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips button{min-height:40px;padding:0 12px;font-size:15px;background:var(--panel)}
+.chips button[aria-pressed=true]{background:var(--Y);color:#1b1400}
+.prog{display:flex;justify-content:center;gap:18px;color:var(--dim);font-weight:700;margin:8px 0;font-variant-numeric:tabular-nums}
+.ctr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ctr .ok{background:var(--G);color:#fff}
+.ctr .no{background:var(--R);color:#fff}
+[hidden]{display:none!important}
+@media(max-width:640px){
+.board{grid-template-columns:minmax(0,1fr);gap:10px}
+.col{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:6px}
+.cat{grid-column:1/-1;min-height:44px;flex-direction:row;gap:8px;font-size:15px}
+.tile{min-height:52px;font-size:19px;text-shadow:2px 2px 0 #000}
+.term{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>RoboRAMs <span>Code Showdown</span></h1><p class="sub" id="sub"></p></div>
+<div class="hdr">
+<div class="seg" role="group" aria-label="Class"><button data-cls="cs1">CS1</button><button data-cls="cs2">CS2</button></div>
+<nav aria-label="Mode"><a href="#cs1" id="navGame">Game show</a><a href="#cs1/cards" id="navCards">Flashcards</a></nav>
+</div>
+</header>
+
+<section id="game">
+<div class="frame">
+<div class="term" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="p">~/donovan/<span id="tPath">cs1</span> $</span><span>python3 midterm_review.py</span><span class="caret"></span></div>
+<div class="board" id="board"></div>
+</div>
+<div class="scores" id="scores"></div>
+<div class="tools">
+<div class="count" role="group" aria-label="Number of teams">Teams <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+<button id="undo">Undo last score</button>
+<span class="grow"></span>
+<button id="soundBtn" aria-pressed="true">Sound on</button>
+<button id="finalBtn" class="go">Final round</button>
+<button id="newBtn">New game</button>
+</div>
+<p class="note" id="note"></p>
+</section>
+
+<section id="cards" hidden>
+<div class="chips" id="chips"></div>
+<div class="prog"><span id="pLeft"></span><span id="pGot"></span><span id="pAgain"></span></div>
+<div class="stage"><div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card"><small id="fCat"></small><div class="face" id="fFace"></div><pre class="code" id="fCode" hidden></pre><small id="fHint">Click or press Space to flip</small></div></div>
+<div class="ctr"><button class="no" id="again">Study again</button><button class="ok" id="got">Got it</button><button id="shuffle">Shuffle</button><button id="restart">Start over</button></div>
+</section>
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
+<div class="card">
+<div class="top"><span id="qCat"></span><span class="power" id="qPower">Wild card! Double points</span><b id="qPts"></b></div>
+<p class="q" id="qText"></p>
+<pre class="code" id="qCode" hidden></pre>
+<div id="tBox"><div class="timer"><div id="tBar"></div></div><div class="trow"><span id="tLeft">30 s</span><button id="tToggle" style="min-height:34px">Pause</button></div></div>
+<div class="a" id="qAns"></div>
+<div class="award" id="award"></div>
+<div class="acts"><button class="go" id="reveal">Reveal answer</button><span class="grow"></span><button id="close">Close tile</button></div>
+</div>
+</div>
+
+<script>
+const BANK={
+cs1:{name:"CS1",guide:"CS1 midterm study guide",exam:"Wednesday, December 16, 10:15–11:45 AM (Block D)",
+cats:[
+{n:"Think & History",c:"var(--R)",q:[
+{q:"Breaking a big problem into smaller, manageable parts is called ___.",a:"Decomposition"},
+{q:"Who wrote the first published algorithm, for Charles Babbage's Analytical Engine?",a:"Ada Lovelace"},
+{q:"Name the three control structures.",a:"Sequence, selection (conditionals) and iteration (loops)"},
+{q:"Which NASA mathematician calculated the trajectory for John Glenn's 1962 orbit?",a:"Katherine Johnson"},
+{q:"In Catholic Social Teaching, what does solidarity ask of technology?",a:"That it serve everyone, especially the people the digital divide leaves out"}]},
+{n:"Hardware & OS",c:"var(--Y)",q:[
+{q:"Which memory is wiped the moment the power goes off?",a:"RAM (it's volatile)"},
+{q:"Put these in order from fastest to slowest: SSD, cache, RAM.",a:"Cache, then RAM, then SSD"},
+{q:"What firmware checks the hardware at power-on, then loads the operating system?",a:"BIOS/UEFI. That handoff is called booting."},
+{q:"Compiler or interpreter: which translates and runs code one line at a time, like Python?",a:"An interpreter"},
+{q:"Why does a computer with too many programs open slow down?",a:"RAM fills up, so the OS moves data to a swap file on the drive, and the drive is far slower than RAM."}]},
+{n:"Bits & Encoding",c:"var(--G)",q:[
+{q:"Convert binary 1101 to decimal.",a:"13 (8 + 4 + 1)"},
+{q:"Convert hex 1A to decimal.",a:"26 (16 + 10)"},
+{q:"If \"A\" is 65 in ASCII, what number is \"E\"?",a:"69"},
+{q:"JPEG compression: lossless or lossy? What does that mean?",a:"Lossy: it throws away detail to make a smaller file. (ZIP and PNG are lossless.)"},
+{q:"At 24 bits per pixel, how many bytes does a 20 × 10 image need?",a:"600 bytes (20 × 10 × 24 = 4,800 bits; ÷ 8)"}]},
+{n:"Python Basics",c:"var(--B)",q:[
+{q:"What data type is \"42\", with the quotation marks?",a:"str (a string). Quotation marks make it a string."},
+{q:"What numbers does range(1, 5) give?",a:"1, 2, 3, 4"},
+{q:"What type does input() always give back?",a:"A string. Use int() to turn it into a number."},
+{q:"The code runs, but the answer is wrong. What kind of error is that?",a:"A logic error"},
+{q:"What does this print?",c:`colors = ["red", "gold", "blue"]
+print(colors[0])
+print(colors[-1])`,a:"red\nblue",o:1}]},
+{n:"Trace the Code",c:"var(--R)",q:[
+{q:"What does this print?",c:`print("Rams" * 2)`,a:"RamsRams",o:1},
+{q:"What does this print?",c:`x = 3
+x = x * 2 + 1
+print(x)`,a:"7",o:1},
+{q:"What does this print?",c:`total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)`,a:"10",n:"1 + 2 + 3 + 4",o:1},
+{q:"Find the bug: name the error type, then fix it.",c:`print("Score: " + 90)`,a:"Run-time error (TypeError): you can't join a string and a number.\nFix: print(\"Score: \" + str(90))"},
+{q:"What does this print?",c:`def double(n):
+    return n * 2
+
+print(double(double(3)) + 1)`,a:"13",n:"double(3) is 6, double(6) is 12, then + 1",o:1}]},
+{n:"Net & Security",c:"var(--Y)",q:[
+{q:"What does the padlock next to a web address mean?",a:"The site uses HTTPS: the traffic is encrypted."},
+{q:"Which protocol numbers packets, puts them back in order and resends lost ones?",a:"TCP"},
+{q:"A password plus a code texted to your phone is called ___.",a:"Multi-factor authentication"},
+{q:"IPv4 addresses use 32 bits. How many does IPv6 use, and why?",a:"128 bits, so there are far more addresses."},
+{q:"How long does a 6 MB file take to send over an 8 Mbps connection? (1 MB = 1,000,000 bytes)",a:"6 seconds (48,000,000 bits ÷ 8,000,000 bits per second)"}]}],
+final:{q:"Two seconds of sound are sampled 8,000 times per second at 8 bits per sample. How many bits is that? How many bytes?",a:"128,000 bits (8,000 × 8 × 2) = 16,000 bytes"},
+extra:[
+{n:"Science & Robots",c:"var(--B)",q:[
+{q:"Kepler's first law says planets orbit in ___.",a:"Ellipses, with the Sun at one focus"},
+{q:"What is lined up during a lunar eclipse?",a:"Earth is between the Sun and the Moon."},
+{q:"Series vs. parallel circuit: what's the difference?",a:"Series has one path; parallel has several paths."},
+{q:"In BIOBUZZ, what does autonomous mean?",a:"The robot runs only its pre-written code for the first 30 seconds. Then come 2 minutes of driver control."},
+{q:"What is a state machine?",a:"Named steps (like DRIVE_TO_HIVE → ALIGN → SCORE → PARK) plus the condition that triggers each move to the next"},
+{q:"What does MVP mean for a robot?",a:"Minimum viable product: the simplest robot that works and competes"},
+{q:"Who described a model of all computation and helped break the Enigma code?",a:"Alan Turing"},
+{q:"Lossless compression: what does run-length encoding turn AAAABBB into?",a:"4A3B"}]}]},
+cs2:{name:"CS2",guide:"CS2 midterm study guide",exam:"your block's exam slot, December 15–17",
+cats:[
+{n:"SDLC & Agile",c:"var(--R)",q:[
+{q:"In Agile, a short, fixed block of work is called a ___.",a:"Sprint"},
+{q:"Finish the user story: \"As a [user], I want [goal] …\"",a:"\"…so that [reason].\" Acceptance criteria then list what must be true for it to count as done."},
+{q:"Put the SDLC phases in order: test, deploy, plan, maintain, design, implement.",a:"Plan → design → implement → test → deploy → maintain"},
+{q:"What happens at a sprint retrospective?",a:"The team looks back on the sprint: what went well and what to change."},
+{q:"Give one lesson developers should take from Therac-25 or the Boeing 737 MAX.",a:"Any one: test safety-critical code hard; never remove backup safety checks; don't rely on a single sensor; be honest with users."}]},
+{n:"Object-Oriented",c:"var(--Y)",q:[
+{q:"Class or object: which one is the blueprint?",a:"The class. An object is one instance built from it."},
+{q:"What is the name of the constructor method in a Python class?",a:"__init__(self, ...)"},
+{q:"class Drone(Robot): gives Drone all of Robot's attributes and methods. What is this called?",a:"Inheritance"},
+{q:"A child class redefines a method it got from its parent. What is that called?",a:"Method overriding (it's how polymorphism works)"},
+{q:"What does this print?",c:`class Robot:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return self.name + " beeps"
+
+class Drone(Robot):
+    def speak(self):
+        return self.name + " buzzes"
+
+for bot in [Robot("Rex"), Drone("Buzz")]:
+    print(bot.speak())`,a:"Rex beeps\nBuzz buzzes",o:1}]},
+{n:"UI/UX",c:"var(--G)",q:[
+{q:"Simple layout sketches with no colors or real content are called ___.",a:"Wireframes"},
+{q:"UX asks three questions: is it usable, is it useful, and is it ___?",a:"Desirable"},
+{q:"Name two things that make a web page accessible.",a:"Any two: alt text on images, works with the keyboard, works with a screen reader, strong color contrast, clear headings and labels"},
+{q:"Things close together or alike look related. What set of design principles is this from?",a:"Gestalt principles"},
+{q:"A login page clears your password with no message after a failed attempt. Name a Nielsen heuristic it breaks.",a:"Visibility of system status, or help users recognize, diagnose and recover from errors (error prevention also works)"}]},
+{n:"Under the Hood",c:"var(--B)",q:[
+{q:"A running program is called a ___.",a:"Process"},
+{q:"Cache hit or cache miss: which one is fast?",a:"A cache hit. A miss has to go to the slower layer below."},
+{q:"In a compiler, what does lexing turn the program's text into?",a:"Tokens (then parsing turns tokens into an abstract syntax tree)"},
+{q:"Why isn't RAID a backup?",a:"It protects against a failed drive, but a deleted or corrupted file is gone on every mirrored drive too."},
+{q:"You need to add an item to the front of a 10,000-item collection. Array or linked list, and why?",a:"Linked list: point the new node at the old head. An array has to shift all 10,000 items."}]},
+{n:"Trace the Code",c:"var(--R)",q:[
+{q:"What does this print?",c:`print(7 // 2, 7 % 2)`,a:"3 1",o:1},
+{q:"What does this print?",c:`print(10 / 4)`,a:"2.5",n:"/ always gives a float.",o:1},
+{q:"What does this print?",c:`for i in range(10, 0, -3):
+    print(i)`,a:"10\n7\n4\n1",o:1},
+{q:"What does this print?",c:`for n in range(1, 8):
+    if n == 3:
+        continue
+    if n == 6:
+        break
+    print(n)`,a:"1\n2\n4\n5",o:1},
+{q:"What does this print?",c:`count = 10
+
+def bump(count):
+    count = count + 5
+    return count
+
+print(bump(count), count)`,a:"15 10",n:"The count inside the function is local, so the global count stays 10.",o:1}]},
+{n:"Networks & Security",c:"var(--Y)",q:[
+{q:"HTTPS normally uses which port?",a:"443 (HTTP uses 80)"},
+{q:"TCP or UDP for a live video call? Why?",a:"UDP: it skips resending, so it's faster, and a late frame is useless anyway."},
+{q:"An IP address finds the device. What finds the program on that device?",a:"A port"},
+{q:"In asymmetric encryption, which key encrypts and which key decrypts?",a:"The public key encrypts; only the matching private key decrypts."},
+{q:"Why does HTTPS use both asymmetric and symmetric encryption?",a:"Asymmetric lets both sides agree on a secret key safely during the handshake. Then they switch to symmetric because it's fast."}]}],
+final:{q:"Binary search over the numbers 1 to 1,000: what is the most guesses you need? And what is the fewest number of moves for Towers of Hanoi with 5 disks?",a:"10 guesses (2¹⁰ = 1,024 ≥ 1,000) and 31 moves (2⁵ − 1)"},
+extra:[
+{n:"Algorithms & Tools",c:"var(--G)",q:[
+{q:"Using binary search, what is the most guesses to find a number from 1 to 100?",a:"7 (2⁷ = 128 ≥ 100)"},
+{q:"What is the fewest moves for Towers of Hanoi with 3 disks?",a:"7 (2³ − 1)"},
+{q:"In a debugger, what is a breakpoint?",a:"The line where the program pauses so you can inspect variables and step through"},
+{q:"What causes a merge conflict?",a:"Two branches changed the same lines."},
+{q:"Linter vs. formatter: what does each do?",a:"A linter flags likely bugs; a formatter fixes spacing and layout."},
+{q:"Process vs. thread?",a:"A process is a running program. A thread is a smaller unit of work inside it that can run in parallel."},
+{q:"What does a JIT compiler do?",a:"Compiles the \"hot\" parts of a running program to machine code on the fly"},
+{q:"What does this print?",c:`age = 15
+has_permit = True
+print(age >= 16 or has_permit and not age < 14)`,a:"True",n:"not runs first, then and, then or.",o:1}]},
+{n:"Science & Robots",c:"var(--B)",q:[
+{q:"Which NASA rover, from the Mars Science Laboratory mission, landed in 2012?",a:"Curiosity"},
+{q:"Find the arc length for a 90° angle on a circle with radius 10. Use π ≈ 3.14.",a:"15.7   ((90 ÷ 360) × 2 × 3.14 × 10)"},
+{q:"In BIOBUZZ, how long is autonomous, and how long is driver control?",a:"30 seconds of autonomous (code only), then 2 minutes of driver control"},
+{q:"BIOBUZZ pseudocode must show which three things?",a:"A conditional, a loop and a sensor read"}]}]}
+};
+</script>
+<script>
+{
+const TEAMC=["var(--R)","var(--Y)","var(--G)","var(--B)"];
+const TC=c=>/--Y/.test(c)?"#1b1400":"#ffffff";
+const DEFN=["Rams.py","Rams.js","Rams.exe","Rams.zip"];
+const KEY="roborams-code-showdown-2026-";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cls="cs1",S,ST={},B=BANK.cs1;
+const fresh=k=>{const ids=[];BANK[k].cats.forEach((c,i)=>c.q.forEach((q,j)=>{if(j>0)ids.push(i+"-"+j)}));const p=[];while(p.length<2){const x=ids[Math.floor(Math.random()*ids.length)];if(!p.includes(x))p.push(x)}return{n:4,names:DEFN.slice(),score:[0,0,0,0],used:[],power:p,hist:[],sound:true,deck:null}};
+const save=()=>{try{localStorage.setItem(KEY+cls,JSON.stringify(S))}catch(e){}};
+const getState=k=>{if(!ST[k]){let s=null;try{s=JSON.parse(localStorage.getItem(KEY+k)||"null")}catch(e){}ST[k]=Object.assign(fresh(k),s||{})}return ST[k]};
+
+let ac=null;
+const beep=(f,d,t,v)=>{if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const yes=()=>{beep(660,.15);setTimeout(()=>beep(880,.25),130)};
+const nope=()=>beep(140,.45,"sawtooth",.12);
+
+const board=()=>{$("board").innerHTML=B.cats.map((c,i)=>`<div class="col" style="--c:${c.c};--tc:${TC(c.c)}"><div class="cat"><small>${String(i+1).padStart(2,"0")}</small>${esc(c.n)}</div>${c.q.map((q,j)=>{const id=i+"-"+j,u=S.used.includes(id);return`<button class="tile${u?" used":""}" data-id="${id}" ${u?'aria-label="Used" disabled':`aria-label="${esc(c.n)} for ${(j+1)*100}"`}>${u?"":`<span>${(j+1)*100}</span>`}</button>`}).join("")}</div>`).join("")};
+const scores=()=>{$("scores").innerHTML=S.names.slice(0,S.n).map((nm,i)=>`<div class="team" style="--c:${TEAMC[i]};--tc:${TC(TEAMC[i])}"><span class="dot"></span><input id="tn${i}" value="${esc(nm)}" aria-label="Team ${i+1} name"><span class="pts">${S.score[i]}</span><div class="adj"><button data-t="${i}" data-d="-100">&minus;100</button><button data-t="${i}" data-d="100">+100</button></div></div>`).join("");document.querySelectorAll(".count button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===S.n))};
+const add=(t,d)=>{S.score[t]+=d;S.hist.push([t,d]);d>0?yes():nope();scores();save()};
+const render=()=>{board();scores();$("soundBtn").textContent=S.sound?"Sound on":"Sound off";$("soundBtn").setAttribute("aria-pressed",S.sound);$("sub").textContent=B.name+" midterm review · Mr. B";$("tPath").textContent=cls;$("note").textContent=`Questions come from the ${B.guide}. Two hidden Wild tiles are worth double. Code questions get 60 seconds. Click a team name to rename it. Midterm: ${B.exam}.`;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cls===cls));$("navGame").href="#"+cls;$("navCards").href="#"+cls+"/cards"};
+
+let cur=null,tl=30,tMax=30,tOn=false,tick=null;
+const timer=secs=>{clearInterval(tick);tMax=secs;tl=secs;tOn=true;$("tToggle").textContent="Pause";const draw=()=>{$("tBar").style.width=(tl/tMax*100)+"%";$("tBar").style.background=tl<=10?"var(--R)":"var(--G)";$("tLeft").textContent=tl+" s"};draw();tick=setInterval(()=>{if(!tOn)return;tl--;draw();if(tl<=3&&tl>0)beep(520,.08,"square",.06);if(tl<=0){clearInterval(tick);beep(220,.6,"square",.1)}},1000)};
+const award=final=>{$("award").innerHTML=S.names.slice(0,S.n).map((nm,i)=>`<div class="t" style="--c:${TEAMC[i]}"><span>${esc(nm)}</span>${final?`<input id="w${i}" type="number" min="0" step="100" value="0" aria-label="${esc(nm)} wager">`:""}<button class="ok" data-a="${i}" data-s="1">${final?"Right":"+"+cur.pts}</button><button class="no" data-a="${i}" data-s="-1">${final?"Wrong":"−"+cur.pts}</button></div>`).join("")};
+const ans=x=>`<span class="v">${esc(x.a)}</span>`+(x.n?`<span class="why">${esc(x.n)}</span>`:"");
+const show=(cat,pts,pw,x)=>{$("qCat").textContent=cat;$("qPts").textContent=pts;$("qPower").classList.toggle("on",pw);$("qText").textContent=x.q;$("qText").classList.toggle("short",!!x.c);$("qCode").hidden=!x.c;$("qCode").textContent=x.c||"";$("qAns").innerHTML=ans(x);$("qAns").classList.toggle("out",!!x.o);$("qAns").classList.remove("on");$("reveal").hidden=false;$("tBox").hidden=false;$("ov").classList.add("on");$("ov").querySelector(".card").scrollTop=0};
+const open=id=>{const[i,j]=id.split("-").map(Number);const pw=S.power.includes(id);cur={id,pts:(j+1)*100*(pw?2:1),final:false,done:[]};show(B.cats[i].n,cur.pts,pw,B.cats[i].q[j]);award(false);if(pw)yes();timer(B.cats[i].q[j].c?60:30);$("reveal").focus({preventScroll:true})};
+const openFinal=()=>{cur={id:null,pts:0,final:true,done:[]};show("Final round: set your wagers, then answer","?",false,B.final);award(true);timer(60)};
+const close=()=>{clearInterval(tick);if(cur&&cur.id&&!S.used.includes(cur.id))S.used.push(cur.id);$("ov").classList.remove("on");cur=null;save();board()};
+
+$("board").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b&&!b.classList.contains("used"))open(b.dataset.id)});
+$("scores").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)add(+b.dataset.t,+b.dataset.d)});
+$("scores").addEventListener("input",e=>{const m=e.target.id.match(/^tn(\d)$/);if(m){S.names[+m[1]]=e.target.value;save()}});
+$("award").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const t=+b.dataset.a,s=+b.dataset.s;let p=cur.pts;if(cur.final){p=Math.max(0,Math.floor(+($("w"+t).value)||0))}if(cur.done.includes(t))return;cur.done.push(t);b.parentNode.querySelectorAll("button").forEach(x=>x.disabled=true);b.style.outline="3px solid #fff";add(t,s*p)});
+$("reveal").addEventListener("click",()=>{$("qAns").classList.add("on");$("reveal").hidden=true;tOn=false;$("tToggle").textContent="Resume";beep(740,.2)});
+$("tToggle").addEventListener("click",()=>{tOn=!tOn;$("tToggle").textContent=tOn?"Pause":"Resume"});
+$("close").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if($("ov").classList.contains("on")){if(e.key==="Escape")close();else if(e.key===" "&&!$("reveal").hidden&&e.target.tagName!=="INPUT"){e.preventDefault();$("reveal").click()}}});
+document.querySelectorAll(".count button").forEach(b=>b.addEventListener("click",()=>{S.n=+b.dataset.n;scores();save()}));
+$("undo").addEventListener("click",()=>{const h=S.hist.pop();if(h){S.score[h[0]]-=h[1];scores();save()}});
+$("soundBtn").addEventListener("click",()=>{S.sound=!S.sound;render();save()});
+$("finalBtn").addEventListener("click",openFinal);
+let armed=false;
+$("newBtn").addEventListener("click",()=>{if(!armed){armed=true;$("newBtn").textContent="Tap again to reset";setTimeout(()=>{armed=false;$("newBtn").textContent="New game"},3000);return}armed=false;$("newBtn").textContent="New game";const keep={names:S.names,n:S.n,sound:S.sound,deck:S.deck};S=ST[cls]=Object.assign(fresh(cls),keep);save();render()});
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.cls+($("cards").hidden?"":"/cards")}));
+
+let ALL=[],filt="All",side=0;
+const buildAll=()=>{ALL=[];B.cats.forEach((c,i)=>c.q.forEach((q,j)=>ALL.push(Object.assign({k:i+"-"+j,cat:c.n,col:c.c},q))));ALL.push(Object.assign({k:"final",cat:"Final round",col:"var(--Y)"},B.final));B.extra.forEach((c,i)=>c.q.forEach((q,j)=>ALL.push(Object.assign({k:"x"+i+"-"+j,cat:c.n,col:c.c},q))))};
+const catNames=()=>["All",...B.cats.map(c=>c.n),...B.extra.map(c=>c.n)];
+const deckNew=()=>{const pool=ALL.filter(x=>filt==="All"||x.cat===filt).map(x=>x.k);for(let i=pool.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[pool[i],pool[r]]=[pool[r],pool[i]]}S.deck={f:filt,left:pool,got:[],again:[]};side=0;save()};
+const card=()=>{if(!S.deck||S.deck.f!==filt||S.deck.left.some(k=>!ALL.find(c=>c.k===k)))deckNew();const d=S.deck;$("chips").innerHTML=catNames().map(n=>`<button aria-pressed="${n===filt}" data-f="${esc(n)}">${esc(n)}</button>`).join("");$("pLeft").textContent=d.left.length+" left";$("pGot").textContent=d.got.length+" got it";$("pAgain").textContent=d.again.length+" to study again";const f=$("flash");$("fFace").classList.remove("out");if(!d.left.length){f.style.setProperty("--c","var(--Y)");f.classList.remove("back");$("fCat").textContent="Deck finished";$("fFace").textContent=d.again.length?"Nice work. Press Study again to review the "+d.again.length+" cards you missed.":"You got every card. You're ready!";$("fCode").hidden=true;$("fHint").textContent="";return}const x=ALL.find(c=>c.k===d.left[0]);f.style.setProperty("--c",x.col);f.classList.toggle("back",side===1);$("fCat").textContent=x.cat;if(side)$("fFace").innerHTML=ans(x);else $("fFace").textContent=x.q;$("fFace").classList.toggle("out",!!(side&&x.o));$("fCode").hidden=!(x.c&&!side);$("fCode").textContent=x.c||"";$("fHint").textContent=side?"Q: "+x.q:"Click or press Space to flip"};
+const flip=()=>{if(S.deck&&S.deck.left.length){side=1-side;card()}};
+const mark=ok=>{const d=S.deck;if(!d.left.length){if(d.again.length){d.left=d.again;d.again=[];side=0;save();card()}return}const k=d.left.shift();(ok?d.got:d.again).push(k);ok?yes():beep(330,.15);side=0;save();card()};
+$("flash").addEventListener("click",flip);
+$("got").addEventListener("click",()=>mark(true));
+$("again").addEventListener("click",()=>mark(false));
+$("shuffle").addEventListener("click",()=>{const d=S.deck;for(let i=d.left.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[d.left[i],d.left[r]]=[d.left[r],d.left[i]]}side=0;save();card()});
+$("restart").addEventListener("click",()=>{deckNew();card()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){filt=b.dataset.f;deckNew();card()}});
+document.addEventListener("keydown",e=>{if($("cards").hidden||$("ov").classList.contains("on")||e.target.tagName==="INPUT")return;if(e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowRight")mark(true);else if(e.key==="ArrowLeft")mark(false)});
+
+const route=()=>{const m=(location.hash||"").match(/^#(cs[12])(\/cards)?$/);const k=m?m[1]:cls,c=!!(m&&m[2]);if(k!==cls||!S){if(cur)close();cls=k;B=BANK[k];S=getState(k);buildAll();filt=S.deck&&catNames().includes(S.deck.f)?S.deck.f:"All";side=0}render();$("game").hidden=c;$("cards").hidden=!c;$("navGame").toggleAttribute("aria-current",!c);$("navCards").toggleAttribute("aria-current",c);$(c?"navCards":"navGame").setAttribute("aria-current","page");if(c)card()};
+const start=d=>{if(d&&d.st){ST=d.st;cls=d.cls||"cs1";B=BANK[cls];S=getState(cls);buildAll();filt=S.deck&&catNames().includes(S.deck.f)?S.deck.f:"All"}route();window.addEventListener("hashchange",route)};
+window.claude?.hot?.snapshot?.(()=>({st:ST,cls}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

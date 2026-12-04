@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Parade Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Red+Hat+Text:wght@400;600;700&display=swap">
+<style>
+/* VOICE occasion: a loud, friendly classroom game show for 7th and 8th graders
+   IDEA a parade-night marquee sign built from chained RGB pixels, like our parade prop
+   PICTURE the board itself: six glowing category columns framed by chasing pixel strips
+   COLOUR night navy ground, Donovan blue panels, white ink, team pixels red, yellow, green, blue
+   TYPE Bungee for marquee lettering + Red Hat Text for questions and controls
+   LAYOUT laptop: title strip, board full width, scoreboard row under it; phone: title, board as category rows, scores */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#14245c;--panel2:#1c3278;--ink:#f4f6ff;--dim:#9fb0e6;--gold:#ffd23f;--red:#ff5a3c;--yel:#ffd23f;--grn:#2fd27a;--blu:#3d8bff;--used:#101a40}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;min-height:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:var(--panel2);color:var(--ink)}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font:400 clamp(28px,4.4vw,46px)/1.05 Bungee,Impact,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--gold)}
+.sub{margin:4px 0 0;color:var(--dim);font-size:15px}
+nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px}
+nav a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a[aria-current=page]{background:var(--gold);color:#1b1400}
+.strip{display:flex;justify-content:space-between;gap:4px;padding:6px 4px;overflow:hidden}
+.strip i{width:12px;height:12px;border-radius:50%;flex:none;opacity:.35;animation:chase 1.6s linear infinite}
+.strip i:nth-child(4n+1){background:var(--red)}.strip i:nth-child(4n+2){background:var(--yel)}.strip i:nth-child(4n+3){background:var(--grn)}.strip i:nth-child(4n){background:var(--blu)}
+@keyframes chase{0%,60%,100%{opacity:.3}20%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.strip i{animation:none;opacity:.8}}
+.marquee{background:linear-gradient(#0f1c4d,#0b1433);border:2px solid #263f96;border-radius:20px;padding:4px 10px 6px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:4px 0}
+.col{display:grid;grid-template-rows:auto repeat(5,1fr);gap:8px}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;padding:6px;border-radius:12px;background:var(--panel2);font:400 clamp(12px,1.35vw,17px)/1.15 Bungee,Impact,sans-serif;color:#fff}
+.tile{display:flex;align-items:center;justify-content:center;min-height:clamp(54px,8.2vh,84px);border-radius:12px;background:var(--panel);border:2px solid #2a47a8;font:400 clamp(22px,3vw,38px)/1 Bungee,Impact,sans-serif;color:var(--gold);padding:0}
+.tile.used{background:var(--used);border-color:#18245a;color:#2b3a78}
+.tile.used::after{content:"";}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--panel);border-radius:16px;padding:12px 14px;border-top:6px solid var(--c)}
+.team .dot{width:22px;height:22px;border-radius:50%;background:var(--c);grid-row:span 2}
+.team input{background:transparent;border:0;border-bottom:1px dashed #4a63b8;font-weight:700;font-size:17px;padding:2px 0;width:100%}
+.team .pts{font:400 clamp(28px,3.4vw,40px)/1 Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.team .adj{grid-column:1/-1;display:flex;gap:6px}
+.team .adj button{flex:1;min-height:40px;padding:0 8px;background:var(--panel2);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.tools .count{display:flex;gap:4px;align-items:center;color:var(--dim);font-size:15px}
+.tools .count button{min-width:44px;padding:0}
+.tools .count button[aria-pressed=true]{background:var(--gold);color:#1b1400}
+.tools .grow{flex:1}
+.go{background:var(--gold);color:#1b1400}
+.note{color:var(--dim);font-size:14px;margin:14px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(5,9,26,.86);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.overlay.on{display:flex}
+.card{width:min(940px,100%);max-height:100%;overflow:auto;background:var(--panel);border:3px solid var(--gold);border-radius:22px;padding:clamp(18px,3vw,34px)}
+.card .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--dim);font-weight:700}
+.card .top b{color:var(--gold);font:400 22px/1 Bungee,Impact,sans-serif}
+.power{display:none;background:var(--gold);color:#1b1400;border-radius:8px;padding:4px 10px;font:400 15px/1.3 Bungee,Impact,sans-serif}
+.power.on{display:inline-block}
+.q{font-size:clamp(24px,3.4vw,40px);line-height:1.2;font-weight:700;margin:18px 0;text-wrap:balance}
+.a{display:none;background:#0d1a46;border-left:6px solid var(--grn);border-radius:12px;padding:14px 18px;font-size:clamp(20px,2.6vw,30px);font-weight:700}
+.a.on{display:block}
+.timer{height:12px;background:#0d1a46;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.timer div{height:100%;width:100%;background:var(--grn);transition:width .25s linear}
+.trow{display:flex;justify-content:space-between;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+.award{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:16px}
+.award .t{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1a46;border-radius:12px;padding:8px;border-top:5px solid var(--c)}
+.award .t span{grid-column:1/-1;font-weight:700;font-size:15px}
+.award .ok{background:var(--grn);color:#062010}
+.award .no{background:#3a1726;color:#ffc9d4}
+.award input{grid-column:1/-1;min-height:40px;border-radius:8px;border:1px solid #4a63b8;background:var(--panel);padding:0 10px;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts .grow{flex:1}
+#cards .stage{display:grid;place-items:center;margin:8px 0}
+.flash{width:min(760px,100%);min-height:300px;border-radius:24px;background:var(--panel);border:3px solid var(--c,#2a47a8);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(20px,4vw,40px);text-align:center;cursor:pointer}
+.flash small{color:var(--dim);font-weight:700}
+.flash .face{font-size:clamp(22px,3.2vw,34px);line-height:1.25;font-weight:700;text-wrap:balance}
+.flash.back .face{color:var(--grn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips button{min-height:40px;padding:0 12px;font-size:15px;background:var(--panel)}
+.chips button[aria-pressed=true]{background:var(--gold);color:#1b1400}
+.prog{display:flex;justify-content:center;gap:18px;color:var(--dim);font-weight:700;margin:8px 0;font-variant-numeric:tabular-nums}
+.ctr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ctr .ok{background:var(--grn);color:#062010}
+.ctr .no{background:#3a1726;color:#ffc9d4}
+[hidden]{display:none!important}
+@media(max-width:640px){
+.board{grid-template-columns:minmax(0,1fr);gap:10px}
+.col{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:6px}
+.cat{grid-column:1/-1;min-height:40px;font-size:15px}
+.tile{min-height:52px;font-size:20px}
+.strip i{width:9px;height:9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>Pixel Parade <span>Showdown</span></h1><p class="sub">Middle School STREAM midterm review &middot; Mr. B</p></div>
+<nav aria-label="Mode"><a href="#game" id="navGame">Game show</a><a href="#cards" id="navCards">Flashcards</a></nav>
+</header>
+
+<section id="game">
+<div class="marquee">
+<div class="strip" id="stripTop" aria-hidden="true"></div>
+<div class="board" id="board"></div>
+<div class="strip" id="stripBot" aria-hidden="true"></div>
+</div>
+<div class="scores" id="scores"></div>
+<div class="tools">
+<div class="count" role="group" aria-label="Number of teams">Teams <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+<button id="undo">Undo last score</button>
+<span class="grow"></span>
+<button id="soundBtn" aria-pressed="true">Sound on</button>
+<button id="finalBtn" class="go">Final round</button>
+<button id="newBtn">New game</button>
+</div>
+<p class="note">Questions come from the Middle School STREAM midterm study guide. Two hidden Power-Up tiles are worth double. Click a team name to rename it.</p>
+</section>
+
+<section id="cards" hidden>
+<div class="chips" id="chips"></div>
+<div class="prog"><span id="pLeft"></span><span id="pGot"></span><span id="pAgain"></span></div>
+<div class="stage"><div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card"><small id="fCat"></small><div class="face" id="fFace"></div><small id="fHint">Click or press Space to flip</small></div></div>
+<div class="ctr"><button class="no" id="again">Study again</button><button class="ok" id="got">Got it</button><button id="shuffle">Shuffle</button><button id="restart">Start over</button></div>
+</section>
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
+<div class="card" style="--c:var(--gold)">
+<div class="top"><span id="qCat"></span><span class="power" id="qPower">Power-Up! Double points</span><b id="qPts"></b></div>
+<p class="q" id="qText"></p>
+<div id="tBox"><div class="timer"><div id="tBar"></div></div><div class="trow"><span id="tLeft">30 s</span><button id="tToggle" style="min-height:34px">Pause</button></div></div>
+<div class="a" id="qAns"></div>
+<div class="award" id="award"></div>
+<div class="acts"><button class="go" id="reveal">Reveal answer</button><span class="grow"></span><button id="close">Close tile</button></div>
+</div>
+</div>
+
+<script>
+{
+const CATS=[
+{n:"Computer Basics",c:"var(--blu)",q:[
+["Which keyboard shortcut copies what you selected?","Ctrl + C"],
+["Which window button hides a window but keeps the app running?","Minimize"],
+["Alt + Tab switches between ___. Ctrl + Tab switches between ___.","Open windows, then browser tabs"],
+["Which power mode saves your work to the drive and uses almost no battery?","Hibernate"],
+["In pumpkin_notes.docx, what is \".docx\" called, and what does it tell you?","The file extension. It tells you the file type: a Word document."]]},
+{n:"Bits & Bytes",c:"var(--grn)",q:[
+["How many bits are in one byte?","8 bits"],
+["Convert binary 101 to a regular number.","5 (4 + 1)"],
+["Which part is the computer's brain?","The CPU"],
+["Write the number 6 in binary.","110 (4 + 2)"],
+["An AND gate gets the inputs 1 and 0. What does it output?","0. AND is on only when both inputs are on."]]},
+{n:"Internet & Safety",c:"var(--red)",q:[
+["What does the padlock next to a web address mean?","The site uses HTTPS: the connection is encrypted."],
+["Name two pieces of PII.","Any two: full name, home address, birthday, phone number"],
+["An email pretending to be your bank that asks for your password is called ___.","Phishing"],
+["Messages travel across the Internet in small pieces called ___.","Packets"],
+["What is a rogue access point?","A fake Wi-Fi network set up to spy on people"]]},
+{n:"Music & Rhythm",c:"var(--yel)",q:[
+["In 4/4 time, how many beats does a quarter note get?","1 beat"],
+["In 4/4 time, how many beats does a whole note get?","4 beats"],
+["Name the treble clef lines from bottom to top.","E G B D F (Every Good Boy Does Fine)"],
+["In 4/4 time, how many beats does a dotted half note get?","3 beats (2 plus half of 2)"],
+["In a time signature, what does the top number tell you?","How many beats are in each measure"]]},
+{n:"Color & Light",c:"var(--blu)",q:[
+["What do the letters RGB stand for?","Red, Green, Blue"],
+["On a screen, red light + green light makes ___.","Yellow"],
+["What color do you get when red, green and blue are all at full?","White"],
+["In Pixar lighting, which light is the main light on a character?","The key light"],
+["Which RGB values make full green?","(0, 255, 0)"]]},
+{n:"Lights & Lab",c:"var(--grn)",q:[
+["Name the two safety items you must have on build days.","Closed-toe shoes and safety glasses"],
+["What three connections does every pixel string need?","Power, ground and data"],
+["A light switch: digital or analog?","Digital: it is only on or off."],
+["Which code structure repeats steps over and over, like a light chase?","A loop"],
+["Why do we need permission to use a song in our parade show?","Songs are intellectual property. A public show needs a license, and we credit the artist."]]}];
+const FINAL=["On a chained pixel string, pixels 1 to 4 light up but 5 to 10 stay dark. Where do you look first, and why?","The data connection between pixel 4 and pixel 5. Data passes down the chain, so a break stops every pixel after it."];
+const TEAMC=["var(--red)","var(--yel)","var(--grn)","var(--blu)"];
+const DEFN=["Red Rams","Yellow Rams","Green Rams","Blue Rams"];
+const KEY="pixel-parade-ms-2026";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S;
+const fresh=()=>{const ids=[];CATS.forEach((c,i)=>c.q.forEach((q,j)=>{if(j>0)ids.push(i+"-"+j)}));const p=[];while(p.length<2){const x=ids[Math.floor(Math.random()*ids.length)];if(!p.includes(x))p.push(x)}return{n:4,names:DEFN.slice(),score:[0,0,0,0],used:[],power:p,hist:[],sound:true,deck:null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=d=>{let s=null;if(d&&d.names)s=d;else{try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}S=Object.assign(fresh(),s||{})};
+
+let ac=null;
+const beep=(f,d,t,v)=>{if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const yes=()=>{beep(660,.15);setTimeout(()=>beep(880,.25),130)};
+const nope=()=>beep(140,.45,"sawtooth",.12);
+
+const strips=()=>{const n=Math.max(20,Math.floor($("stripTop").clientWidth/18));const h=Array.from({length:n},(_,i)=>`<i style="animation-delay:${(i%8)*.2}s"></i>`).join("");$("stripTop").innerHTML=h;$("stripBot").innerHTML=h};
+const board=()=>{$("board").innerHTML=CATS.map((c,i)=>`<div class="col"><div class="cat">${esc(c.n)}</div>${c.q.map((q,j)=>{const id=i+"-"+j,u=S.used.includes(id);return`<button class="tile${u?" used":""}" data-id="${id}" ${u?'aria-label="Used"':`aria-label="${esc(c.n)} for ${(j+1)*100}"`}>${u?"":(j+1)*100}</button>`}).join("")}</div>`).join("")};
+const scores=()=>{$("scores").innerHTML=S.names.slice(0,S.n).map((nm,i)=>`<div class="team" style="--c:${TEAMC[i]}"><span class="dot"></span><input id="tn${i}" value="${esc(nm)}" aria-label="Team ${i+1} name"><span class="pts">${S.score[i]}</span><div class="adj"><button data-t="${i}" data-d="-100">&minus;100</button><button data-t="${i}" data-d="100">+100</button></div></div>`).join("");document.querySelectorAll(".count button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===S.n))};
+const add=(t,d)=>{S.score[t]+=d;S.hist.push([t,d]);d>0?yes():nope();scores();save()};
+const render=()=>{board();scores();$("soundBtn").textContent=S.sound?"Sound on":"Sound off";$("soundBtn").setAttribute("aria-pressed",S.sound)};
+
+let cur=null,tl=30,tOn=false,tick=null;
+const timer=()=>{clearInterval(tick);tl=30;tOn=true;$("tToggle").textContent="Pause";const draw=()=>{$("tBar").style.width=(tl/30*100)+"%";$("tBar").style.background=tl<=10?"var(--red)":"var(--grn)";$("tLeft").textContent=tl+" s"};draw();tick=setInterval(()=>{if(!tOn)return;tl--;draw();if(tl<=3&&tl>0)beep(520,.08,"square",.06);if(tl<=0){clearInterval(tick);beep(220,.6,"square",.1)}},1000)};
+const award=final=>{$("award").innerHTML=S.names.slice(0,S.n).map((nm,i)=>`<div class="t" style="--c:${TEAMC[i]}"><span>${esc(nm)}</span>${final?`<input id="w${i}" type="number" min="0" step="100" value="0" aria-label="${esc(nm)} wager">`:""}<button class="ok" data-a="${i}" data-s="1">${final?"Right":"+"+cur.pts}</button><button class="no" data-a="${i}" data-s="-1">${final?"Wrong":"−"+cur.pts}</button></div>`).join("")};
+const open=id=>{const[i,j]=id.split("-").map(Number);const pw=S.power.includes(id);cur={id,pts:(j+1)*100*(pw?2:1),final:false,done:[]};$("qCat").textContent=CATS[i].n;$("qPts").textContent=cur.pts;$("qPower").classList.toggle("on",pw);$("qText").textContent=CATS[i].q[j][0];$("qAns").textContent=CATS[i].q[j][1];$("qAns").classList.remove("on");$("reveal").hidden=false;$("tBox").hidden=false;award(false);$("ov").classList.add("on");if(pw)yes();timer();$("reveal").focus()};
+const openFinal=()=>{cur={id:null,pts:0,final:true,done:[]};$("qCat").textContent="Final round: set your wagers, then answer";$("qPts").textContent="?";$("qPower").classList.remove("on");$("qText").textContent=FINAL[0];$("qAns").textContent=FINAL[1];$("qAns").classList.remove("on");$("reveal").hidden=false;$("tBox").hidden=false;award(true);$("ov").classList.add("on");timer()};
+const close=()=>{clearInterval(tick);if(cur&&cur.id&&!S.used.includes(cur.id))S.used.push(cur.id);$("ov").classList.remove("on");cur=null;save();board()};
+
+$("board").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b&&!b.classList.contains("used"))open(b.dataset.id)});
+$("scores").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)add(+b.dataset.t,+b.dataset.d)});
+$("scores").addEventListener("input",e=>{const m=e.target.id.match(/^tn(\d)$/);if(m){S.names[+m[1]]=e.target.value;save()}});
+$("award").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const t=+b.dataset.a,s=+b.dataset.s;let p=cur.pts;if(cur.final){p=Math.max(0,Math.floor(+($("w"+t).value)||0))}if(cur.done.includes(t))return;cur.done.push(t);b.parentNode.querySelectorAll("button").forEach(x=>x.disabled=true);b.style.outline="3px solid #fff";add(t,s*p)});
+$("reveal").addEventListener("click",()=>{$("qAns").classList.add("on");$("reveal").hidden=true;tOn=false;$("tToggle").textContent="Resume";beep(740,.2)});
+$("tToggle").addEventListener("click",()=>{tOn=!tOn;$("tToggle").textContent=tOn?"Pause":"Resume"});
+$("close").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if($("ov").classList.contains("on")){if(e.key==="Escape")close();else if(e.key===" "&&!$("reveal").hidden&&e.target.tagName!=="INPUT"){e.preventDefault();$("reveal").click()}}});
+document.querySelectorAll(".count button").forEach(b=>b.addEventListener("click",()=>{S.n=+b.dataset.n;scores();save()}));
+$("undo").addEventListener("click",()=>{const h=S.hist.pop();if(h){S.score[h[0]]-=h[1];scores();save()}});
+$("soundBtn").addEventListener("click",()=>{S.sound=!S.sound;render();save()});
+$("finalBtn").addEventListener("click",openFinal);
+let armed=false;
+$("newBtn").addEventListener("click",()=>{if(!armed){armed=true;$("newBtn").textContent="Tap again to reset";setTimeout(()=>{armed=false;$("newBtn").textContent="New game"},3000);return}armed=false;$("newBtn").textContent="New game";const keep={names:S.names,n:S.n,sound:S.sound,deck:S.deck};S=Object.assign(fresh(),keep);save();render()});
+
+const ALL=[];CATS.forEach((c,i)=>c.q.forEach((q,j)=>ALL.push({k:i+"-"+j,cat:c.n,col:c.c,q:q[0],a:q[1]})));ALL.push({k:"final",cat:"Final round",col:"var(--gold)",q:FINAL[0],a:FINAL[1]});
+let filt="All",side=0;
+const deckNew=()=>{const pool=ALL.filter(x=>filt==="All"||x.cat===filt).map(x=>x.k);for(let i=pool.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[pool[i],pool[r]]=[pool[r],pool[i]]}S.deck={f:filt,left:pool,got:[],again:[]};side=0;save()};
+const card=()=>{if(!S.deck||S.deck.f!==filt)deckNew();const d=S.deck;$("chips").innerHTML=["All",...CATS.map(c=>c.n)].map(n=>`<button aria-pressed="${n===filt}" data-f="${esc(n)}">${esc(n)}</button>`).join("");$("pLeft").textContent=d.left.length+" left";$("pGot").textContent=d.got.length+" got it";$("pAgain").textContent=d.again.length+" to study again";const f=$("flash");if(!d.left.length){f.style.setProperty("--c","var(--gold)");f.classList.remove("back");$("fCat").textContent="Deck finished";$("fFace").textContent=d.again.length?"Nice work. Press Study again to review the "+d.again.length+" cards you missed.":"You got every card. You're ready!";$("fHint").textContent="";return}const x=ALL.find(c=>c.k===d.left[0]);f.style.setProperty("--c",x.col);f.classList.toggle("back",side===1);$("fCat").textContent=x.cat;$("fFace").textContent=side?x.a:x.q;$("fHint").textContent=side?"Q: "+x.q:"Click or press Space to flip"};
+const flip=()=>{if(S.deck&&S.deck.left.length){side=1-side;card()}};
+const mark=ok=>{const d=S.deck;if(!d.left.length){if(d.again.length){d.left=d.again;d.again=[];side=0;save();card()}return}const k=d.left.shift();(ok?d.got:d.again).push(k);ok?yes():beep(330,.15);side=0;save();card()};
+$("flash").addEventListener("click",flip);
+$("got").addEventListener("click",()=>mark(true));
+$("again").addEventListener("click",()=>mark(false));
+$("shuffle").addEventListener("click",()=>{const d=S.deck;for(let i=d.left.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[d.left[i],d.left[r]]=[d.left[r],d.left[i]]}side=0;save();card()});
+$("restart").addEventListener("click",()=>{deckNew();card()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){filt=b.dataset.f;deckNew();card()}});
+document.addEventListener("keydown",e=>{if($("cards").hidden||e.target.tagName==="INPUT")return;if(e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowRight")mark(true);else if(e.key==="ArrowLeft")mark(false)});
+
+const route=()=>{const c=location.hash==="#cards";$("game").hidden=c;$("cards").hidden=!c;$("navGame").toggleAttribute("aria-current",!c);$("navCards").toggleAttribute("aria-current",c);if(c){$("navCards").setAttribute("aria-current","page");filt=S.deck?S.deck.f:"All";card()}else{$("navGame").setAttribute("aria-current","page");strips()}};
+const start=d=>{load(d);render();route();window.addEventListener("hashchange",route);const ro=new ResizeObserver(()=>{if(!$("game").hidden)strips()});ro.observe($("stripTop"))};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
