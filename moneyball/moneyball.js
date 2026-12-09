@@ -150,10 +150,10 @@
       "deadline": "2026-12-01",
       "deadline_et": "2026-12-01 (time not stated)",
       "other_dates": "",
-      "url": "https://sites.google.com/donovanathens.org/roborams/scholarship-opportunities",
+      "url": "https://engineering.mercer.edu/student-resources/scholarship-opportunities/first-robotics-scholarship/",
       "blurb": "FIRST robotics alumni heading to Mercer get $1k a year.",
       "classes": "STREAM Team",
-      "flags": "award_usd is 4-yr total (est.); URL is our listing page, official link listed there",
+      "flags": "award_usd is 4-yr total (est.)",
       "source_pulled": "2026-11-05 to 2026-11-13 (ET)"
     },
     {
@@ -198,10 +198,10 @@
       "deadline": "2027-01-31",
       "deadline_et": "2027-01-31 (time not stated)",
       "other_dates": "",
-      "url": "https://sites.google.com/donovanathens.org/roborams/scholarship-opportunities",
+      "url": "https://scholars.em.gatech.edu/first-robotics-scholarship",
       "blurb": "FIRST robotics kids headed to Georgia Tech: $5k toward the first year.",
       "classes": "STREAM Team",
-      "flags": "URL is our listing page, official link listed there",
+      "flags": "",
       "source_pulled": "2026-11-05 to 2026-11-13 (ET)"
     },
     {
@@ -214,10 +214,10 @@
       "deadline": "2027-02-01",
       "deadline_et": "2027-02-01 (time not stated)",
       "other_dates": "",
-      "url": "https://sites.google.com/donovanathens.org/roborams/scholarship-opportunities",
+      "url": "https://scholarships.smeef.org/",
       "blurb": "Into making, manufacturing, or engineering? SME pays $2.5k–$20k.",
       "classes": "STREAM Team|STREAM Lab 102",
-      "flags": "URL is our listing page, official link listed there",
+      "flags": "",
       "source_pulled": "2026-11-05 to 2026-11-13 (ET)"
     },
     {
@@ -782,6 +782,12 @@
     }
   }
 
+  /* Only http(s) links become clickable; anything else stays a plain tile. */
+  function safeUrl(url) {
+    const u = String(url || "").trim();
+    return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
+  }
+
   function cardHtml(item, now, compact) {
     const urg = urgency(item, now);
     const info = flagInfo(item);
@@ -794,10 +800,21 @@
     const bling = tier
       ? '<div class="bling-marquee" aria-hidden="true"></div><span class="bling-sparkle" aria-hidden="true"></span>'
       : "";
+    const link = safeUrl(item.url);
+    const tag = link ? "a" : "article";
+    const linkAttrs = link
+      ? ' href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer"' +
+        ' aria-label="' + escapeHtml(item.name) + ' — open official page (new tab)"' +
+        ' title="' + escapeHtml(item.name) + ' — open official page in a new tab"'
+      : "";
+    const openHint = link
+      ? '<span class="card-open" aria-hidden="true">OPEN <span class="card-open-arrow">↗</span></span>'
+      : "";
     return (
-      '<article class="card urg-' + urg + (tier ? " tier-" + tier : "") +
+      '<' + tag + ' class="card urg-' + urg + (tier ? " tier-" + tier : "") +
+        (link ? " card-link" : "") +
         '" data-name="' + escapeHtml(item.name) + '" data-urg="' + urg +
-        '"' + (tier ? ' data-tier="' + tier + '"' : "") + ">" +
+        '"' + (tier ? ' data-tier="' + tier + '"' : "") + linkAttrs + ">" +
         bling +
         '<div class="card-accent"></div>' +
         '<div class="card-body">' +
@@ -816,7 +833,8 @@
           flagNote +
         "</div>" +
         renderQR(item.url) +
-      "</article>"
+        openHint +
+      "</" + tag + ">"
     );
   }
 
@@ -843,12 +861,18 @@
       const urg = urgency(it, now);
       const due = formatDeadline(it, now);
       const on = it.name === nextName ? " on" : "";
+      const link = safeUrl(it.url);
+      const tag = link ? "a" : "div";
+      const attrs = link
+        ? ' href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer"' +
+          ' aria-label="' + escapeHtml(it.name) + ' — open official page (new tab)"'
+        : "";
       return (
-        '<div class="tl-item urg-' + urg + on + '">' +
+        '<' + tag + ' class="tl-item urg-' + urg + on + (link ? " card-link" : "") + '"' + attrs + ">" +
           '<span class="tl-dot"></span>' +
           '<span class="tl-date">' + escapeHtml(due) + "</span>" +
           '<span class="tl-name">' + escapeHtml(it.name) + "</span>" +
-        "</div>"
+        "</" + tag + ">"
       );
     }).join("");
   }
@@ -1000,6 +1024,19 @@
     setInterval(paint, 1000);
   }
 
+  /* Turn a rendered <div class="atbat ..."> hero box into a link to that item's page. */
+  function linkifyHero(heroHtml, item) {
+    const link = item ? safeUrl(item.url) : "";
+    const m = heroHtml.match(/^<div class="(atbat[^"]*)">/);
+    if (!link || !m) return heroHtml;
+    const open = '<a class="' + m[1] + ' card-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer"' +
+      ' aria-label="' + escapeHtml(item.name) + ' — open official page (new tab)"' +
+      ' title="' + escapeHtml(item.name) + ' — open official page in a new tab">';
+    let out = open + heroHtml.slice(m[0].length);
+    const close = out.lastIndexOf("</div>");
+    return out.slice(0, close) + "</a>" + out.slice(close + 6);
+  }
+
   function renderSign(data, source) {
     const now = getNow();
     const items = visibleItems(data, null, now);
@@ -1048,7 +1085,7 @@
         "</div>" +
       "</header>" +
       '<section class="hero">' +
-        heroInner +
+        linkifyHero(heroInner, next) +
         purseHtml(items) +
       "</section>" +
       '<section class="timeline" aria-label="Deadline timeline">' +
@@ -1063,7 +1100,7 @@
         "</div></div>" +
       "</section>" +
       '<footer class="foot">' +
-        "<span>Scan any QR to open the official page · Data: STREAM DREAMS Future$" +
+        "<span>Click any card or scan its QR to open the official page · Data: STREAM DREAMS Future$" +
         (source === "fallback" ? " · built-in data (opportunities.json not loaded)" : " · live data") +
         "</span>" +
         '<span class="foot-note">Award totals marked est. are estimates. Badges marked confirm still need a staff check. TIMES IN EASTERN.</span>' +
@@ -1139,7 +1176,7 @@
         '<div class="hdr-clock"><div class="clock" data-clock>' + escapeHtml(formatClock(now)) + "</div></div>" +
       "</header>" +
       '<section class="hero">' +
-        heroInner +
+        linkifyHero(heroInner, isGoals ? null : next) +
         purseHtml(items, isGoals ? "goals" : "open") +
       "</section>" +
       '<section class="board" aria-label="Opportunities">' +

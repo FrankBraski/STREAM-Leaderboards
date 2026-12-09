@@ -1114,3 +1114,60 @@ body.panel .bling-sparkle { display: none; }
   }
   .bling-sparkle { opacity: 0; }
 }
+
+/* Clickable opportunity tiles — whole card is a link that opens the official page in a new tab */
+a.card.card-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .18s ease, filter .18s ease, border-color .18s ease;
+}
+a.card.card-link:hover {
+  filter: brightness(1.18);
+  box-shadow: 0 0 0 3px var(--yellow), 0 0 22px rgba(255, 233, 77, .45);
+}
+a.card.card-link:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 3px var(--yellow), 0 0 22px rgba(255, 233, 77, .45);
+}
+a.card.card-link:active { filter: brightness(1.3); }
+.card-open {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  z-index: 3;
+  font-family: var(--display);
+  font-size: 14px;
+  letter-spacing: .1em;
+  line-height: 1.2;
+  padding: 1px 7px 0;
+  border-radius: 4px;
+  color: var(--yellow);
+  background: rgba(11, 31, 68, .85);
+  border: 1px solid rgba(255, 233, 77, .55);
+  pointer-events: none;
+}
+.card-open-arrow { font-family: inherit; }
+a.card.card-link:hover .card-open,
+a.card.card-link:focus-visible .card-open {
+  background: var(--yellow);
+  color: #0b1f44;
+}
+body.panel[data-layout="side"] .card-open,
+body.panel[data-layout="strip"] .card-open { font-size: 12px; right: 6px; bottom: 4px; padding: 0 5px; }
+/* Side panel: pager dots sit at the bottom-right, so keep the hint clear of them */
+body.panel[data-layout="side"] .card-open { right: 30px; }
+a.tl-item.card-link, a.atbat.card-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+a.tl-item.card-link:hover { filter: brightness(1.35); }
+a.atbat.card-link:hover { filter: brightness(1.12); }
+a.tl-item.card-link:focus-visible, a.atbat.card-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
