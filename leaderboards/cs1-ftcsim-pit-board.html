@@ -90,7 +90,7 @@
 <body>
 <div class="wrap has-moneyball">
 <div class="side">
-<div class="kicker">DONOVAN CATHOLIC · CS1 · 2026–2027 · NOV 30</div>
+<div class="kicker">DONOVAN CATHOLIC · CS1 · 2026–2027 · DEC 10</div>
 <h1>CS1 <span>PIT BOARD</span></h1>
 <p class="sub">Saved FTCsim progress for Computer Science 1. A check counts. A flagged puzzle is stuck and still open. Switch a lane to re-rank.</p>
 <div class="pills" id="modes">
@@ -118,8 +118,8 @@
 const students = [
   {name:"Avery", intro:3, movement:10, sensors:10, puzzles:1, flags:0, next:"Puzzles · Bridge"},
   {name:"Melanie", intro:3, movement:10, sensors:6, puzzles:0, flags:0, next:"Sensors · Distance Sense"},
+  {name:"Antonia", intro:3, movement:10, sensors:5, puzzles:0, flags:0, next:"Sensors · Navigation"},
   {name:"Santiago", intro:3, movement:10, sensors:5, puzzles:0, flags:1, next:"Sensors · Navigation"},
-  {name:"Antonia", intro:3, movement:10, sensors:4, puzzles:0, flags:0, next:"Sensors · Connection"},
   {name:"Dioner", intro:3, movement:10, sensors:1, puzzles:0, flags:0, next:"Sensors · Multicolor"},
   {name:"Owen", intro:3, movement:10, sensors:1, puzzles:0, flags:0, next:"Sensors · Multicolor"},
   {name:"Eden", intro:3, movement:10, sensors:0, puzzles:0, flags:0, next:"Sensors · Color Sense"},
@@ -131,7 +131,6 @@ const students = [
   {name:"Karter", intro:3, movement:5, sensors:0, puzzles:0, flags:0, next:"Movement · Square"},
   {name:"Cooper", intro:3, movement:4, sensors:0, puzzles:0, flags:0, next:"Movement · L"},
   {name:"Frandy", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
-  {name:"Jaylan", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
   {name:"Julie", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
   {name:"Moserat", intro:3, movement:3, sensors:0, puzzles:0, flags:0, next:"Movement · Arch"},
   {name:"Jose", intro:0, movement:0, sensors:0, puzzles:0, flags:0, next:"Intro · Line"}
@@ -200,7 +199,7 @@ function render() {
     </article>`;
   }).join("");
   requestAnimationFrame(() => document.querySelectorAll(".bar").forEach(b => b.style.width = b.dataset.w + "%"));
-  document.getElementById("note").textContent = "CS1, Nov 30, 2026, from the saved FTCsim progress page. Pit score = 40% movement + 25% intro + 25% sensors + 10% puzzles, each scaled to the full course. 9 drivers finished movement. 18 of 19 have cleared Intro; Jose just joined and is at the start line. Sensors leaders: Avery (10), Melanie (6), Santiago (5), Antonia (4), Owen (1), Dioner (1). Avery has started FTC Puzzles. Reed has a flag on Movement Helix and Santiago has one on Movement Square, even though both cleared Movement. Names match the roster.";
+  document.getElementById("note").textContent = "CS1, Dec 10, 2026, from the saved FTCsim progress page. Pit score = 40% movement + 25% intro + 25% sensors + 10% puzzles, each scaled to the full course. 9 drivers finished movement. 17 of 18 have cleared Intro; Jose just joined and is at the start line. Sensors leaders: Avery (10), Melanie (6), Antonia (5), Santiago (5), Owen (1), Dioner (1). Avery has started FTC Puzzles. Reed has a flag on Movement Helix and Santiago has one on Movement Square, even though both cleared Movement. Names match the roster.";
   burst();
 }
 document.getElementById("modes").addEventListener("click", e => {

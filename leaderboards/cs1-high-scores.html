@@ -109,7 +109,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
     <div>
       <div class="eyebrow">DONOVAN CATHOLIC · COMPUTER SCIENCE I</div>
       <h1>CS1 <span class="accent">HIGH SCORES</span></h1>
-      <div class="sub" id="sub">Khan Academy · Aug 3 – Nov 30, 2026</div>
+      <div class="sub" id="sub">Khan Academy · Aug 3 – Dec 10, 2026</div>
     </div>
     <div class="controls">
       <button class="primary" id="replay">▶ REPLAY</button>
@@ -165,14 +165,14 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
     <label class="btn" for="fXlsx">Load assignment scores (.xlsx)</label><input type="file" id="fXlsx" accept=".xlsx" hidden>
     <span id="status"></span>
   </div>
-  <button id="reset">Reset to Nov 30 data</button>
+  <button id="reset">Reset to Dec 10 data</button>
   <button id="close" style="margin-left:8px">Close</button>
 </aside>
 
 <script>
 // Student names are kept as first name + last initial so full names are never stored or shown.
 const shortName = n => { n = String(n).replace(/\s+/g,' ').trim(); const m = n.match(/^\((.+?)\)\s*(.+)$/); const p = m ? [m[1], ...m[2].split(' ').slice(1)] : n.split(' '); return p[0] + (p.length > 1 ? ' ' + p[1][0] : ''); };
-const SAMPLE = {"range": "Aug 3 – Nov 30, 2026", "students": [{"name": "Antonia", "min": 730, "lvl": 5, "pro": 1, "done": 39, "avg": 41}, {"name": "Avery", "min": 110, "lvl": 6, "pro": 6, "done": 14, "avg": 45}, {"name": "Catherine", "min": 294, "lvl": 39, "pro": 38, "done": 42, "avg": 78}, {"name": "Cooper", "min": 98, "lvl": 2, "pro": 2, "done": 9, "avg": 18}, {"name": "Dioner", "min": 607, "lvl": 15, "pro": 15, "done": 24, "avg": 51}, {"name": "Eden", "min": 714, "lvl": 61, "pro": 61, "done": 145, "avg": 100}, {"name": "Frandy", "min": 280, "lvl": 47, "pro": 46, "done": 41, "avg": 100}, {"name": "Jaylan", "min": 136, "lvl": 9, "pro": 9, "done": 33, "avg": 42}, {"name": "Jose", "min": 0, "lvl": 0, "pro": 0, "done": 0, "avg": null}, {"name": "Joseph", "min": 520, "lvl": 6, "pro": 2, "done": 27, "avg": 28}, {"name": "Juan", "min": 148, "lvl": 22, "pro": 18, "done": 13, "avg": 53}, {"name": "Julie", "min": 316, "lvl": 16, "pro": 12, "done": 42, "avg": 50}, {"name": "Karter", "min": 160, "lvl": 5, "pro": 3, "done": 15, "avg": 23}, {"name": "Kelsie", "min": 310, "lvl": 36, "pro": 31, "done": 85, "avg": 70}, {"name": "Melanie", "min": 894, "lvl": 61, "pro": 61, "done": 145, "avg": 100}, {"name": "Moserat", "min": 126, "lvl": 5, "pro": 4, "done": 11, "avg": 36}, {"name": "Owen", "min": 252, "lvl": 9, "pro": 7, "done": 27, "avg": 33}, {"name": "Reed", "min": 898, "lvl": 37, "pro": 21, "done": 73, "avg": 48}, {"name": "Santiago", "min": 250, "lvl": 23, "pro": 8, "done": 43, "avg": 31}]};
+const SAMPLE = {"range": "Aug 3 – Dec 10, 2026", "students": [{"name": "Antonia", "min": 873, "lvl": 5, "pro": 1, "done": 51, "avg": 28}, {"name": "Avery", "min": 110, "lvl": 6, "pro": 6, "done": 138, "avg": 76}, {"name": "Catherine", "min": 294, "lvl": 39, "pro": 38, "done": 67, "avg": 100}, {"name": "Cooper", "min": 98, "lvl": 2, "pro": 2, "done": 9, "avg": 18}, {"name": "Dioner", "min": 610, "lvl": 15, "pro": 15, "done": 24, "avg": 51}, {"name": "Eden", "min": 714, "lvl": 61, "pro": 61, "done": 145, "avg": 100}, {"name": "Frandy", "min": 280, "lvl": 47, "pro": 46, "done": 41, "avg": 100}, {"name": "Jose", "min": 0, "lvl": 0, "pro": 0, "done": 0, "avg": null}, {"name": "Joseph", "min": 520, "lvl": 6, "pro": 2, "done": 27, "avg": 28}, {"name": "Juan", "min": 148, "lvl": 22, "pro": 18, "done": 13, "avg": 53}, {"name": "Julie", "min": 316, "lvl": 16, "pro": 12, "done": 42, "avg": 50}, {"name": "Karter", "min": 160, "lvl": 5, "pro": 3, "done": 15, "avg": 23}, {"name": "Kelsie", "min": 310, "lvl": 36, "pro": 31, "done": 95, "avg": 70}, {"name": "Melanie", "min": 894, "lvl": 61, "pro": 61, "done": 145, "avg": 100}, {"name": "Moserat", "min": 126, "lvl": 5, "pro": 4, "done": 11, "avg": 36}, {"name": "Owen", "min": 252, "lvl": 9, "pro": 7, "done": 27, "avg": 33}, {"name": "Reed", "min": 898, "lvl": 37, "pro": 21, "done": 73, "avg": 48}, {"name": "Santiago", "min": 250, "lvl": 23, "pro": 8, "done": 43, "avg": 31}]};
 const KEYS = ['min','lvl','pro','done'];
 const ROUNDS = ['TIME ON TASK','SKILLS LEVELED UP','SKILLS PROFICIENT+','ASSIGNMENTS DONE'];
 const ROW_H = 58, ROUND_MS = 2200;
@@ -347,7 +347,7 @@ function saveSettings(){ store.set('settings', settings); build(); }
 $('topN').onchange = e=>{ settings.topN=+e.target.value; saveSettings(); };
 $('nameStyle').onchange = e=>{ settings.nameStyle=e.target.value; saveSettings(); };
 [0,1,2,3].forEach(i=> $('w'+i).onchange = e=>{ settings.w[i]=Math.max(0,+e.target.value||0); saveSettings(); });
-$('reset').onclick = ()=>{ data=SAMPLE; store.set('data',null); $('status').textContent='Back to the Nov 30 data.'; build(); };
+$('reset').onclick = ()=>{ data=SAMPLE; store.set('data',null); $('status').textContent='Back to the Dec 10 data.'; build(); };
 $('replay').onclick = build;
 $('gear').onclick = ()=>{ const o=$('drawer').classList.toggle('open'); $('gear').setAttribute('aria-expanded',o); };
 $('close').onclick = ()=>{ $('drawer').classList.remove('open'); $('gear').setAttribute('aria-expanded','false'); };

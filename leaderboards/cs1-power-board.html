@@ -114,9 +114,9 @@
 <div class="side">
 <header>
     <div>
-      <div class="kicker">MONSIGNOR DONOVAN · COMPSCI 1 · NOV 30, 2026</div>
+      <div class="kicker">MONSIGNOR DONOVAN · COMPSCI 1 · DEC 10, 2026</div>
       <h1>CS1 <span>POWER BOARD</span></h1>
-      <p class="sub">Aug 3 – Nov 30 activity plus all-time assignment progress. Hit a mode to re-rank the class. Power score blends mastery, classwork, and time on task.</p>
+      <p class="sub">Aug 3 – Dec 10 activity plus all-time assignment progress. Hit a mode to re-rank the class. Power score blends mastery, classwork, and time on task.</p>
       <div class="pills" id="modes">
         <button class="mode on" data-mode="power">Power score</button>
         <button class="mode" data-mode="proficient">Skills to proficient+</button>
@@ -142,20 +142,19 @@
 
 <script>
 const students = [
-  {name:"Antonia", min:730, skills:21, leveled:5, prof:1, avg:41, pct:24},
-  {name:"Avery", min:110, skills:6, leveled:6, prof:6, avg:45, pct:8},
-  {name:"Catherine", min:294, skills:41, leveled:39, prof:38, avg:78, pct:25},
+  {name:"Antonia", min:873, skills:23, leveled:5, prof:1, avg:28, pct:29},
+  {name:"Avery", min:110, skills:6, leveled:6, prof:6, avg:76, pct:89},
+  {name:"Catherine", min:294, skills:41, leveled:39, prof:38, avg:100, pct:44},
   {name:"Cooper", min:98, skills:3, leveled:2, prof:2, avg:18, pct:5},
-  {name:"Dioner", min:607, skills:20, leveled:15, prof:15, avg:51, pct:14},
+  {name:"Dioner", min:610, skills:20, leveled:15, prof:15, avg:51, pct:14},
   {name:"Eden", min:714, skills:61, leveled:61, prof:61, avg:100, pct:100},
   {name:"Frandy", min:280, skills:47, leveled:47, prof:46, avg:100, pct:46},
-  {name:"Jaylan", min:136, skills:11, leveled:9, prof:9, avg:42, pct:20},
   {name:"Jose", min:0, skills:0, leveled:0, prof:0, avg:null, pct:0},
   {name:"Joseph", min:520, skills:10, leveled:6, prof:2, avg:28, pct:16},
   {name:"Juan", min:148, skills:23, leveled:22, prof:18, avg:53, pct:6},
   {name:"Julie", min:316, skills:17, leveled:16, prof:12, avg:50, pct:25},
   {name:"Karter", min:160, skills:13, leveled:5, prof:3, avg:23, pct:8},
-  {name:"Kelsie", min:310, skills:47, leveled:36, prof:31, avg:70, pct:53},
+  {name:"Kelsie", min:310, skills:47, leveled:36, prof:31, avg:70, pct:59},
   {name:"Melanie", min:894, skills:61, leveled:61, prof:61, avg:100, pct:100},
   {name:"Moserat", min:126, skills:7, leveled:5, prof:4, avg:36, pct:6},
   {name:"Owen", min:252, skills:14, leveled:9, prof:7, avg:33, pct:16},
@@ -243,7 +242,7 @@ function render() {
     document.querySelectorAll(".bar").forEach(b => b.style.width = b.dataset.w + "%");
   });
   document.getElementById("note").textContent =
-    `Ranking by ${spec.label}. Power score = 35% skills to proficient+ + 20% skills leveled up + 20% assignment completion + 15% average score (blank averages count as 0) + 10% time on task, each scaled to the class high. Activity window is Aug 3–Nov 30, 2026 and includes work outside class courses. Assignment export is all-time. A blank average means Khan had no scored exercise average, not that the student did nothing.`;
+    `Ranking by ${spec.label}. Power score = 35% skills to proficient+ + 20% skills leveled up + 20% assignment completion + 15% average score (blank averages count as 0) + 10% time on task, each scaled to the class high. Activity window is Aug 3–Dec 10, 2026 and includes work outside class courses. Assignment export is all-time. A blank average means Khan had no scored exercise average, not that the student did nothing.`;
   burst();
 }
 
