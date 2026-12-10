@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overloaded Words Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+/* VOICE occasion: a flashcard, quiz and game-show vocabulary set for CS1 and CS2 students (same look as the RoboRAMs Code Showdown)
+   IDEA one word, two meanings: flip a card to see the everyday meaning next to the coding & AI meaning
+   COLOUR editor ink-black ground, navy panels, Rams gold, syntax colors per vocabulary section
+   TYPE JetBrains Mono for words, scores and tiles + Atkinson Hyperlegible for meanings read from across a classroom
+   LAYOUT laptop: title row with mode tabs, one card or board centered; phone: stacked, big tap targets */
+:root{color-scheme:dark;--bg:#0a0f1e;--panel:#131a30;--panel2:#1b2442;--line:#2a3560;--ink:#eef2ff;--dim:#9aa7cf;--J:#0B1FD1;--Jd:#08168f;--Jg:#FFCC00;--R:#D72600;--Y:#ECD407;--G:#18862F;--B:#0956BF;--used:#0d1326}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:var(--panel2);color:var(--ink)}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,.tile:focus-visible,a:focus-visible,.flash:focus-visible{outline:3px solid var(--Y);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font:800 clamp(26px,4vw,42px)/1.05 "JetBrains Mono",ui-monospace,monospace;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--Y)}
+.sub{margin:4px 0 0;color:var(--dim);font-size:15px}
+.hdr{display:flex;flex-wrap:wrap;gap:8px}
+.seg,nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px}
+.seg button{min-height:40px;font-family:"JetBrains Mono",ui-monospace,monospace;background:transparent}
+.seg button[aria-pressed=true]{background:var(--B);color:#fff}
+nav a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a[aria-current=page]{background:var(--Y);color:#1b1400}
+.frame{background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.term{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:#0e1427;border-bottom:2px solid var(--line);font:500 15px/1.4 "JetBrains Mono",ui-monospace,monospace;color:var(--dim)}
+.term .dots{display:flex;gap:6px;margin-right:6px}
+.term .dots i{width:12px;height:12px;border-radius:50%;background:var(--R)}
+.term .dots i:nth-child(2){background:var(--Y)}.term .dots i:nth-child(3){background:var(--G)}
+.term .p{color:var(--Y)}
+.term .caret{display:inline-block;width:10px;height:18px;background:var(--ink);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.term .caret{animation:none}}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px;background:#03040b}
+.col{display:grid;grid-template-rows:auto repeat(5,1fr);gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:72px;padding:8px 6px;border-radius:6px;background:var(--J);color:#fff;text-transform:uppercase;text-shadow:2px 2px 0 #000;font:800 clamp(12px,1.25vw,16px)/1.2 "JetBrains Mono",ui-monospace,monospace}
+.cat small{color:var(--Jg);font-size:12px;font-weight:700}
+.tile{display:flex;align-items:center;justify-content:center;min-height:clamp(54px,8.2vh,84px);border-radius:6px;background:radial-gradient(ellipse at center,#1d38f2 0%,var(--J) 72%);border:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);font:800 clamp(24px,3vw,40px)/1 "JetBrains Mono",ui-monospace,monospace;color:var(--Jg);text-shadow:3px 3px 0 #000;padding:0}
+.tile:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tile.used{background:var(--Jd);color:transparent;text-shadow:none}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--c);color:var(--tc);border-radius:16px;padding:12px 14px;border:3px solid #F4F1E8}
+.team .dot{width:20px;height:30px;border-radius:50%;background:#FFFDF6;transform:rotate(-20deg);grid-row:span 2}
+.team input{background:transparent;border:0;border-bottom:1px dashed currentColor;font:700 17px/1.3 "JetBrains Mono",ui-monospace,monospace;padding:2px 0;width:100%}
+.team .pts{font:800 clamp(28px,3.2vw,38px)/1 "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.team .adj{grid-column:1/-1;display:flex;gap:6px}
+.team .adj button{flex:1;min-height:40px;padding:0 8px;background:rgba(0,0,0,.28);color:inherit;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.tools .count{display:flex;gap:4px;align-items:center;color:var(--dim);font-size:15px}
+.tools .count button{min-width:44px;padding:0}
+.tools .count button[aria-pressed=true]{background:var(--Y);color:#1b1400}
+.grow{flex:1}
+.go{background:var(--Y);color:#1b1400}
+.note{color:var(--dim);font-size:14px;margin:14px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(4,7,18,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.overlay.on{display:flex}
+.card{width:min(980px,100%);max-height:100%;overflow:auto;background:var(--panel);border:3px solid var(--Y);border-radius:22px;padding:clamp(16px,min(3vw,3.2vh),34px)}
+.card .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--dim);font-weight:700}
+.card .top b{color:var(--Y);font:800 24px/1 "JetBrains Mono",ui-monospace,monospace}
+.power{display:none;background:linear-gradient(#111,#111) padding-box,linear-gradient(90deg,var(--R) 0 25%,var(--Y) 25% 50%,var(--G) 50% 75%,var(--B) 75%) border-box;border:3px solid transparent;color:#fff;border-radius:10px;padding:4px 12px;font:800 14px/1.3 "JetBrains Mono",ui-monospace,monospace}
+.power.on{display:inline-block}
+.q{font-size:clamp(24px,3.2vw,38px);line-height:1.2;font-weight:700;margin:16px 0;text-wrap:balance}
+.q.short{font-size:clamp(22px,2.6vw,30px);margin:10px 0 12px}
+pre.code{margin:0 0 16px;background:#0a0f1e;border:1px solid var(--line);border-left:5px solid var(--B);border-radius:12px;padding:14px 18px;overflow:auto;font:600 clamp(15px,min(2.1vw,2.6vh),25px)/1.42 "JetBrains Mono",ui-monospace,monospace;color:#dfe6ff;tab-size:4}
+.a{display:none;background:#0d1530;border-left:6px solid var(--G);border-radius:12px;padding:14px 18px;font-size:clamp(20px,2.5vw,30px);font-weight:700;white-space:pre-line}
+.a.out .v{font-family:"JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap}
+.why{display:block;margin-top:8px;font:400 clamp(16px,1.8vw,21px)/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--dim)}
+.a.on{display:block}
+.timer{height:12px;background:#0d1530;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.timer div{height:100%;width:100%;background:var(--G);transition:width .25s linear}
+.trow{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+.award{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:16px}
+.award .t{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1530;border-radius:12px;padding:8px;border-top:5px solid var(--c)}
+.award .t span{grid-column:1/-1;font-weight:700;font-size:15px}
+.award .ok{background:var(--G);color:#fff}
+.award .no{background:var(--R);color:#fff}
+.award input{grid-column:1/-1;min-height:40px;border-radius:8px;border:1px solid #4a5a94;background:var(--panel);padding:0 10px;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#cards .stage{display:grid;place-items:center;margin:8px 0}
+.flash{width:min(820px,100%);min-height:320px;border-radius:24px;background:var(--panel);border:3px solid var(--c,var(--line));display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(20px,4vw,40px);text-align:center;cursor:pointer}
+.flash small{color:var(--dim);font-weight:700}
+.flash .face{font-size:clamp(22px,3vw,32px);line-height:1.25;font-weight:700;text-wrap:balance;white-space:pre-line}
+.flash pre.code{text-align:left;margin:0;font-size:clamp(15px,1.9vw,21px)}
+.flash.back .face{color:var(--ink)}
+.flash.back .face.out .v{font-family:"JetBrains Mono",ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips button{min-height:40px;padding:0 12px;font-size:15px;background:var(--panel)}
+.chips button[aria-pressed=true]{background:var(--Y);color:#1b1400}
+.prog{display:flex;justify-content:center;gap:18px;color:var(--dim);font-weight:700;margin:8px 0;font-variant-numeric:tabular-nums}
+.ctr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ctr .ok{background:var(--G);color:#fff}
+.ctr .no{background:var(--R);color:#fff}
+[hidden]{display:none!important}
+@media(max-width:640px){
+.board{grid-template-columns:minmax(0,1fr);gap:10px}
+.col{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:6px}
+.cat{grid-column:1/-1;min-height:44px;flex-direction:row;gap:8px;font-size:15px}
+.tile{min-height:52px;font-size:19px;text-shadow:2px 2px 0 #000}
+.term{font-size:13px}
+}
+/* Overloaded Words additions */
+.badge{display:inline-block;font:700 12px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.flash{min-height:340px;max-height:none}
+.flash .term-big{font:800 clamp(34px,6vw,64px)/1.1 "JetBrains Mono",ui-monospace,monospace;text-wrap:balance;overflow-wrap:anywhere}
+.flash.origin .term-big{font-size:clamp(22px,3.2vw,34px);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.bk{display:grid;gap:12px;text-align:left}
+.bk .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk .box{background:#0d1530;border-radius:14px;padding:12px 14px;border-top:5px solid var(--G);font-size:clamp(16px,1.8vw,20px);font-weight:400}
+.bk .box.home{border-top-color:var(--Y)}
+.bk .box.ai{border-top-color:var(--B)}
+.bk .box b,.bk .lbl{display:block;font:800 13px/1.2 "JetBrains Mono",ui-monospace,monospace;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.bk .mean{font-size:clamp(18px,2.1vw,24px);font-weight:700;line-height:1.3}
+.bk .ex{font-size:clamp(15px,1.7vw,18px);color:var(--dim);font-weight:400}
+.bk ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:clamp(15px,1.7vw,18px);font-weight:400}
+.flash.back{justify-content:flex-start;align-items:stretch}
+.flash.back .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;text-align:left}
+.flash.back .head .t{font:800 clamp(22px,3vw,32px)/1.1 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.ctx{margin:0 0 14px;background:#0d1530;border-left:6px solid var(--Y);border-radius:12px;padding:12px 18px;font-size:clamp(18px,2.2vw,26px);font-weight:700}
+.ctx small{display:block;font:800 13px/1.2 "JetBrains Mono",ui-monospace,monospace;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.qz{width:min(900px,100%);margin:8px auto 0;background:var(--panel);border:3px solid var(--c,var(--Y));border-radius:24px;padding:clamp(16px,3vw,32px)}
+.qz .qs{font-size:clamp(22px,3vw,32px);line-height:1.25;font-weight:700;margin:6px 0 14px;text-wrap:balance}
+.qz .qs em{font:800 1em/1.1 "JetBrains Mono",ui-monospace,monospace;font-style:normal;color:var(--Y)}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:56px;padding:10px 14px;border-radius:14px;background:var(--panel2);border:3px solid transparent;font-size:clamp(16px,1.9vw,20px);font-weight:700}
+.opt i{font:800 16px/1 "JetBrains Mono",ui-monospace,monospace;font-style:normal;background:#0d1530;border-radius:8px;padding:8px 10px;color:var(--Y)}
+.opt.good{background:var(--G);color:#fff;border-color:#fff}
+.opt.bad{background:var(--R);color:#fff;border-color:#fff}
+.opt:disabled{cursor:default;filter:none}
+.fb{margin-top:14px}
+.fb .a{display:block}
+.fb .verdict{font:800 clamp(20px,2.4vw,28px)/1.2 "JetBrains Mono",ui-monospace,monospace;margin:0 0 8px}
+.fb .verdict.g{color:#6ee787}.fb .verdict.r{color:#ff8a7a}
+.endbox{text-align:center;display:grid;gap:10px;justify-items:center}
+.endbox .big{font:800 clamp(40px,8vw,72px)/1 "JetBrains Mono",ui-monospace,monospace;color:var(--Y)}
+.endbox ul{text-align:left;margin:0;padding-left:20px;max-width:640px}
+.mode{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.foot{color:var(--dim);font-size:14px;margin:18px 0 0;text-align:center}
+@media(max-width:640px){.bk .vs{grid-template-columns:1fr}.flash{min-height:300px}.chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px}.chips button{flex:none}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px">This page needs JavaScript turned on.</p></noscript>
+<div class="wrap">
+<header>
+<div><h1>Overloaded <span>Words</span></h1><p class="sub" id="sub"></p></div>
+<div class="hdr">
+<nav aria-label="Mode"><a href="#cards" id="navCards">Flashcards</a><a href="#quiz" id="navQuiz">Quiz</a><a href="#game" id="navGame">Game show</a></nav>
+</div>
+</header>
+
+<section id="game" hidden>
+<div class="frame">
+<div class="term" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="p">~/donovan/overloaded $</span><span>python3 word_showdown.py</span><span class="caret"></span></div>
+<div class="board" id="board"></div>
+</div>
+<div class="scores" id="scores"></div>
+<div class="tools">
+<div class="count" role="group" aria-label="Number of teams">Teams <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+<button id="undo">Undo last score</button>
+<span class="grow"></span>
+<button id="soundBtn" aria-pressed="true">Sound on</button>
+<button id="finalBtn" class="go">Final round</button>
+<button id="newBtn">New game</button>
+</div>
+<p class="note" id="note"></p>
+</section>
+
+<section id="cards" hidden>
+<div class="chips" id="chips"></div>
+<div class="prog"><span id="pLeft"></span><span id="pGot"></span><span id="pAgain"></span></div>
+<div class="stage"><div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card"><small id="fCat"></small><div class="face" id="fFace" aria-live="polite"></div><small id="fHint">Click or press Space to flip</small></div></div>
+<div class="ctr"><button class="no" id="again">Study again</button><button class="ok" id="got">Got it</button><button id="shuffle">Shuffle</button><button id="restart">Start over</button></div>
+<p class="note" style="text-align:center">Space flips the card. Left arrow = study again. Right arrow = got it.</p>
+</section>
+
+<section id="quiz" hidden>
+<div class="chips" id="qchips"></div>
+<div class="prog"><span id="qProg"></span><span id="qScore"></span><span id="qStreak"></span><span id="qBest"></span></div>
+<div class="qz" id="qz"></div>
+<div class="ctr" style="margin-top:12px"><button id="qSound" aria-pressed="true">Sound on</button><button id="qNew">New round</button></div>
+<p class="note" style="text-align:center">Press 1-4 to answer. Press Enter or Space for the next question.</p>
+</section>
+<p class="foot" id="foot"></p>
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
+<div class="card">
+<div class="top"><span id="qCat"></span><span class="power" id="qPower">Wild card! Double points</span><b id="qPts"></b></div>
+<p class="q" id="qText"></p>
+<div class="ctx" id="qCtx" hidden></div>
+<div id="tBox"><div class="timer"><div id="tBar"></div></div><div class="trow"><span id="tLeft">30 s</span><button id="tToggle" style="min-height:34px">Pause</button></div></div>
+<div class="a" id="qAns"></div>
+<div class="award" id="award"></div>
+<div class="acts"><button class="go" id="reveal">Reveal answer</button><span class="grow"></span><button id="close">Close tile</button></div>
+</div>
+</div>
+
+<script src="overloaded-words-data.js"></script>
+<script>
+(function(){
+"use strict";
+const TERMS=OW.terms,ORIG=OW.origins,SECS=OW.sections,FINAL=OW.final;
+const SCOL=["var(--R)","var(--Y)","var(--G)","var(--B)","#8b5cf6","#22d3ee","#fb7185","#f59e0b","#a3e635","#38bdf8","#e879f9"];
+const ORIG_SEC="Where these words come from";
+const secCol=s=>s===ORIG_SEC?"var(--Y)":SCOL[SECS.indexOf(s)%SCOL.length];
+const GROUPS=[
+{n:"Agents & Trust",c:"var(--R)",s:[0,1,2]},
+{n:"Git & Code Health",c:"var(--Y)",s:[3]},
+{n:"Running & Shipping",c:"var(--G)",s:[4]},
+{n:"Cloud, Classic & Rails",c:"var(--B)",s:[5,6,7]},
+{n:"Big Picture & Hacker Culture",c:"#8b5cf6",s:[8,10]},
+{n:"AI & Machine Learning",c:"#22d3ee",s:[9]}];
+const TEAMC=["var(--R)","var(--Y)","var(--G)","var(--B)"];
+const TC=c=>/--Y/.test(c)?"#1b1400":"#ffffff";
+const DEFN=["Team Agent","Team Token","Team Skill","Team Harness"];
+const KEY="overloaded-words-showdown-2026";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[a[i],a[r]]=[a[r],a[i]]}return a};
+const byId={};TERMS.forEach(t=>byId[t.id]=t);
+const secIdx=t=>SECS.indexOf(t.sec);
+
+/* state */
+let S;
+const fresh=()=>({n:4,names:DEFN.slice(),score:[0,0,0,0],used:[],power:[],hist:[],sound:true,board:null,deck:null,best:0,filt:"All"});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}S=Object.assign(fresh(),s||{});if(!Array.isArray(S.names)||S.names.length<4)S.names=DEFN.slice();if(!Array.isArray(S.score)||S.score.length<4)S.score=[0,0,0,0]};
+const newBoard=()=>{S.board=GROUPS.map(g=>shuffle(TERMS.filter(t=>g.s.includes(secIdx(t))).map(t=>t.id)).slice(0,5));const ids=[];S.board.forEach((c,i)=>c.forEach((_,j)=>{if(j>0)ids.push(i+"-"+j)}));S.power=shuffle(ids).slice(0,2);S.used=[];S.score=[0,0,0,0];S.hist=[]};
+
+/* sound (same little WebAudio beeps as the other game shows) */
+let ac=null;
+const beep=(f,d,t,v)=>{if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const yes=()=>{beep(660,.15);setTimeout(()=>beep(880,.25),130)};
+const nope=()=>beep(140,.45,"sawtooth",.12);
+
+/* ---------- Game show ---------- */
+const board=()=>{$("board").innerHTML=GROUPS.map((g,i)=>`<div class="col" style="--c:${g.c}"><div class="cat" style="background:${g.c};color:${TC(g.c)};text-shadow:none"><small style="color:inherit;opacity:.8">${String(i+1).padStart(2,"0")}</small>${esc(g.n)}</div>${[0,1,2,3,4].map(j=>{const id=i+"-"+j,u=S.used.includes(id);return`<button class="tile${u?" used":""}" data-id="${id}" ${u?'aria-label="Used" disabled':`aria-label="${esc(g.n)} for ${(j+1)*100}"`}>${u?"":`<span>${(j+1)*100}</span>`}</button>`}).join("")}</div>`).join("")};
+const scores=()=>{$("scores").innerHTML=S.names.slice(0,S.n).map((nm,i)=>`<div class="team" style="--c:${TEAMC[i]};--tc:${TC(TEAMC[i])}"><span class="dot"></span><input id="tn${i}" value="${esc(nm)}" aria-label="Team ${i+1} name"><span class="pts">${S.score[i]}</span><div class="adj"><button data-t="${i}" data-d="-100">&minus;100</button><button data-t="${i}" data-d="100">+100</button></div></div>`).join("");document.querySelectorAll(".count button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===S.n))};
+const add=(t,d)=>{S.score[t]+=d;S.hist.push([t,d]);d>0?yes():nope();scores();save()};
+let cur=null,tl=30,tMax=30,tOn=false,tick=null;
+const timer=secs=>{clearInterval(tick);tMax=secs;tl=secs;tOn=true;$("tToggle").textContent="Pause";const draw=()=>{$("tBar").style.width=(tl/tMax*100)+"%";$("tBar").style.background=tl<=10?"var(--R)":"var(--G)";$("tLeft").textContent=tl+" s"};draw();tick=setInterval(()=>{if(!tOn)return;tl--;draw();if(tl<=3&&tl>0)beep(520,.08,"square",.06);if(tl<=0){clearInterval(tick);beep(220,.6,"square",.1)}},1000)};
+const award=final=>{$("award").innerHTML=S.names.slice(0,S.n).map((nm,i)=>`<div class="t" style="--c:${TEAMC[i]}"><span>${esc(nm)}</span>${final?`<input id="w${i}" type="number" min="0" step="100" value="0" aria-label="${esc(nm)} wager">`:""}<button class="ok" data-a="${i}" data-s="1">${final?"Right":"+"+cur.pts}</button><button class="no" data-a="${i}" data-s="-1">${final?"Wrong":"−"+cur.pts}</button></div>`).join("")};
+const ansHtml=t=>`<span class="v">${esc(t.meaning)}</span><span class="why">${esc("Coding & AI: "+t.coding)}</span>`;
+const showQ=(cat,pts,pw,qText,ctx,ansInner)=>{$("qCat").textContent=cat;$("qPts").textContent=pts;$("qPower").classList.toggle("on",pw);$("qText").textContent=qText;$("qText").classList.add("short");$("qCtx").hidden=!ctx;$("qCtx").innerHTML=ctx||"";$("qAns").innerHTML=ansInner;$("qAns").classList.remove("on");$("reveal").hidden=false;$("tBox").hidden=false;$("ov").classList.add("on");$("ov").querySelector(".card").scrollTop=0};
+const open=id=>{const[i,j]=id.split("-").map(Number);const t=byId[S.board[i][j]];const pw=S.power.includes(id);cur={id,pts:(j+1)*100*(pw?2:1),final:false,done:[]};showQ(GROUPS[i].n,cur.pts,pw,`What does “${t.term}” mean in coding & AI?`,`<small>🏠 Everyday meaning</small>${esc(t.everyday)}`,ansHtml(t));award(false);if(pw)yes();timer(30);$("reveal").focus({preventScroll:true})};
+const openFinal=()=>{cur={id:null,pts:0,final:true,done:[]};const parts=FINAL.q.replace(/^Bonus:\s*/,"");showQ("Final round: set your wagers, then answer","?",false,parts,"",`<span class="v">${esc(FINAL.a)}</span>`);award(true);timer(60)};
+const close=()=>{clearInterval(tick);if(cur&&cur.id&&!S.used.includes(cur.id))S.used.push(cur.id);$("ov").classList.remove("on");cur=null;save();board()};
+
+/* ---------- Flashcards ---------- */
+const CARDS=[];
+TERMS.forEach(t=>CARDS.push({k:"t"+t.id,kind:"term",sec:t.sec,col:secCol(t.sec),t}));
+ORIG.forEach((o,i)=>CARDS.push({k:"o"+i,kind:"origin",sec:ORIG_SEC,col:secCol(ORIG_SEC),o}));
+const cardByKey={};CARDS.forEach(c=>cardByKey[c.k]=c);
+const secNames=()=>["All",...SECS,ORIG_SEC];
+const chipsHtml=(names,f)=>names.map(n=>`<button aria-pressed="${n===f}" data-f="${esc(n)}">${esc(n)}</button>`).join("");
+let side=0;
+const deckNew=()=>{const pool=CARDS.filter(x=>S.filt==="All"||x.sec===S.filt).map(x=>x.k);S.deck={f:S.filt,left:shuffle(pool),got:[],again:[]};side=0;save()};
+const badge=t=>t.tag?`<span class="badge">${esc(t.tag)}</span>`:"";
+const backHtml=c=>{if(c.kind==="origin")return`<div class="head"><span class="t">${esc(c.o.term)}</span></div><div class="bk"><ul>${c.o.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`;const t=c.t;return`<div class="head"><span class="t">${esc(t.term)}</span>${badge(t)}</div><div class="bk"><div class="mean">${esc(t.meaning)}</div><div class="vs"><div class="box home"><b>🏠 Everyday meaning</b>${esc(t.everyday)}</div><div class="box ai"><b>🤖 Coding &amp; AI meaning</b>${esc(t.coding)}</div></div><div class="ex"><span class="lbl">👥 Pair-programming example</span>${esc(t.example)}</div>${t.fire?`<div class="ex"><span class="lbl">🔥 FireSpotter connection</span>${esc(t.fire)}</div>`:""}</div>`};
+const card=()=>{if(!S.deck||S.deck.f!==S.filt||S.deck.left.concat(S.deck.got,S.deck.again).some(k=>!cardByKey[k]))deckNew();const d=S.deck;$("chips").innerHTML=chipsHtml(secNames(),S.filt);$("pLeft").textContent=d.left.length+" left";$("pGot").textContent=d.got.length+" got it";$("pAgain").textContent=d.again.length+" to study again";const f=$("flash");f.classList.remove("origin");if(!d.left.length){f.style.setProperty("--c","var(--Y)");f.classList.remove("back");$("fCat").textContent="Deck finished";$("fFace").textContent=d.again.length?"Nice work. Press Study again to review the "+d.again.length+" cards you missed.":"You got every card. You're ready!";$("fHint").textContent="";return}const x=cardByKey[d.left[0]];f.style.setProperty("--c",x.col);f.classList.toggle("back",side===1);f.classList.toggle("origin",x.kind==="origin");$("fCat").textContent=x.sec;if(side){$("fFace").innerHTML=backHtml(x);$("fHint").textContent=x.kind==="origin"?"Click or press Space to flip back":"Overloaded! Click or press Space to flip back"}else{$("fFace").innerHTML=`<span class="term-big">${esc(x.kind==="origin"?x.o.term:x.t.term)}</span>${x.kind==="term"?badge(x.t):""}`;$("fHint").textContent=x.kind==="origin"?"Where does this come from? Click or press Space to flip":"What does it mean in everyday life vs. coding & AI? Click or press Space to flip"}};
+const flip=()=>{if(S.deck&&S.deck.left.length){side=1-side;card()}};
+const mark=ok=>{const d=S.deck;if(!d.left.length){if(d.again.length){d.left=d.again;d.again=[];side=0;save();card()}return}const k=d.left.shift();(ok?d.got:d.again).push(k);ok?yes():beep(330,.15);side=0;save();card()};
+
+/* ---------- Quiz ---------- */
+const ROUND=10;
+let Q=null;
+const rootsOf=t=>{const base=t.term.replace(/\(([^)]*)\)/g," $1 ");const alts=base.split(/\s*\/\s*|\s+vs\.\s+|\s+and\s+|,|\bor\b/).map(s=>s.trim()).filter(s=>s.length>=2);const out=new Set();alts.forEach(a=>{out.add(a);const s=a.replace(/(ing|ation|ion|ed|es|s|e)$/i,"");if(s.length>=4)out.add(s)});return[...out].sort((a,b)=>b.length-a.length)};
+const mask=(text,t)=>{let r=text;rootsOf(t).forEach(a=>{const re=new RegExp("(^|[^A-Za-z0-9])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[A-Za-z]*(?![A-Za-z0-9])","gi");r=r.replace(re,(m,p)=>p+"_____")});return r};
+const quizPool=()=>TERMS.filter(t=>S.filt==="All"||t.sec===S.filt);
+const makeQ=(t,pool)=>{const type=Math.random()<.5?"def":"word";const others=shuffle(TERMS.filter(x=>x.id!==t.id&&x.sec===t.sec).concat(shuffle(TERMS.filter(x=>x.id!==t.id&&x.sec!==t.sec)))).slice(0,3);const opts=shuffle([t].concat(others));return{t,type,opts,done:false}};
+const quizNew=()=>{const pool=quizPool();if(pool.length<2){Q=null;return}const picks=shuffle(pool).slice(0,Math.min(ROUND,pool.length));Q={list:picks.map(t=>makeQ(t,pool)),i:0,score:0,streak:0,right:0,missed:[],over:false};quizDraw()};
+const qSecLabel=()=>S.filt==="All"?"All sections":S.filt;
+const quizDraw=()=>{$("qchips").innerHTML=chipsHtml(["All",...SECS],S.filt);$("qBest").textContent="Best: "+(S.best||0);const z=$("qz");if(!Q){z.innerHTML='<p class="qs">Pick a section with at least two words.</p>';return}
+if(Q.over){const total=Q.list.length;$("qProg").textContent="Round over";$("qScore").textContent="Score: "+Q.score;$("qStreak").textContent="";z.style.setProperty("--c","var(--Y)");z.innerHTML=`<div class="endbox"><div class="big">${Q.right}/${total}</div><p class="qs">${Q.score} points${Q.score>=(S.best||0)&&Q.score>0?" · new best!":""}</p>${Q.missed.length?`<div><b>Words to review:</b><ul>${Q.missed.map(t=>`<li>${esc(t.term)}</li>`).join("")}</ul></div>`:"<p>Perfect round! 🎉</p>"}<div class="ctr"><button class="go" id="qAgain">Play again</button>${Q.missed.length?'<button id="qRetry">Retry missed words</button>':""}<a href="#cards" style="align-self:center;color:var(--Y);font-weight:700">Study flashcards</a></div></div>`;return}
+const q=Q.list[Q.i],t=q.t;$("qProg").textContent=`Question ${Q.i+1} of ${Q.list.length}`;$("qScore").textContent="Score: "+Q.score;$("qStreak").textContent=Q.streak>1?"Streak: "+Q.streak+" 🔥":"";z.style.setProperty("--c",secCol(t.sec));
+let head,optHtml;
+if(q.type==="def"){head=`<small class="badge">${esc(t.sec)}</small><p class="qs">What does <em>${esc(t.term)}</em> mean in coding &amp; AI?</p><div class="ctx"><small>🏠 Everyday meaning</small>${esc(t.everyday)}</div>`;optHtml=q.opts.map((o,k)=>`<button class="opt" data-k="${k}"><i>${k+1}</i><span>${esc(o.meaning)}</span></button>`).join("")}
+else{head=`<small class="badge">${esc(t.sec)}</small><p class="qs">Which overloaded word has this coding &amp; AI meaning?</p><div class="ctx"><small>🤖 Coding &amp; AI meaning</small>${esc(mask(t.coding,t))}</div>`;optHtml=q.opts.map((o,k)=>`<button class="opt" data-k="${k}"><i>${k+1}</i><span>${esc(o.term)}</span></button>`).join("")}
+z.innerHTML=head+`<div class="opts" role="group" aria-label="Answers">${optHtml}</div><div class="fb" id="fb" aria-live="polite"></div>`};
+const answer=k=>{if(!Q||Q.over)return;const q=Q.list[Q.i];if(q.done)return;q.done=true;const ok=q.opts[k].id===q.t.id;const btns=[...document.querySelectorAll("#qz .opt")];btns.forEach((b,i)=>{b.disabled=true;if(q.opts[i].id===q.t.id)b.classList.add("good");else if(i===k)b.classList.add("bad")});
+if(ok){Q.streak++;Q.right++;const pts=100+Math.min(Q.streak-1,5)*25;Q.score+=pts;yes()}else{Q.streak=0;Q.missed.push(q.t);nope()}
+$("qScore").textContent="Score: "+Q.score;$("qStreak").textContent=Q.streak>1?"Streak: "+Q.streak+" 🔥":"";
+const t=q.t,last=Q.i>=Q.list.length-1;
+$("fb").innerHTML=`<p class="verdict ${ok?"g":"r"}">${ok?"Correct!":"Not quite."} <span style="color:var(--ink)">${esc(t.term)}</span></p><div class="a"><span class="v">${esc(t.meaning)}</span><span class="why">${esc("🏠 Everyday: "+t.everyday)}</span><span class="why">${esc("🤖 Coding & AI: "+t.coding)}</span></div><div class="acts"><button class="go" id="qNext">${last?"See results":"Next question"}</button></div>`;$("qNext").focus({preventScroll:false})};
+const qNext=()=>{if(!Q)return;if(Q.i>=Q.list.length-1){Q.over=true;if(Q.score>(S.best||0)){S.best=Q.score;save()}}else Q.i++;quizDraw()};
+
+/* ---------- routing ---------- */
+let mode=null;
+const render=()=>{$("soundBtn").textContent=S.sound?"Sound on":"Sound off";$("soundBtn").setAttribute("aria-pressed",S.sound);$("qSound").textContent=S.sound?"Sound on":"Sound off";$("qSound").setAttribute("aria-pressed",S.sound);$("note").textContent="Each tile is a word from Mr. B's Overloaded Words list. Read the everyday meaning, then the teams say what it means in coding & AI. Two hidden Wild tiles are worth double. Click a team name to rename it."};
+const route=()=>{const m=(location.hash||"").match(/^#(cards|quiz|game)$/);const nm=m?m[1]:"cards";if(mode==="game"&&nm!=="game"&&cur)close();mode=nm;render();["game","cards","quiz"].forEach(id=>{$(id).hidden=id!==nm;});[["navCards","cards"],["navQuiz","quiz"],["navGame","game"]].forEach(([id,k])=>{const a=$(id);a.removeAttribute("aria-current");if(k===nm)a.setAttribute("aria-current","page")});
+$("sub").textContent=nm==="game"?"Game show · teams take turns on the words":nm==="quiz"?"Quiz · pick the right meaning":"Flashcards · one word, two meanings";
+if(nm==="game"){if(!S.board)newBoard();board();scores()}else if(nm==="cards"){card()}else{if(!Q)quizNew();else quizDraw()}};
+
+/* events */
+$("board").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b&&!b.classList.contains("used"))open(b.dataset.id)});
+$("scores").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)add(+b.dataset.t,+b.dataset.d)});
+$("scores").addEventListener("input",e=>{const m=e.target.id.match(/^tn(\d)$/);if(m){S.names[+m[1]]=e.target.value;save()}});
+$("award").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const t=+b.dataset.a,s=+b.dataset.s;let p=cur.pts;if(cur.final){p=Math.max(0,Math.floor(+($("w"+t).value)||0))}if(cur.done.includes(t))return;cur.done.push(t);b.parentNode.querySelectorAll("button").forEach(x=>x.disabled=true);b.style.outline="3px solid #fff";add(t,s*p)});
+$("reveal").addEventListener("click",()=>{$("qAns").classList.add("on");$("reveal").hidden=true;tOn=false;$("tToggle").textContent="Resume";beep(740,.2)});
+$("tToggle").addEventListener("click",()=>{tOn=!tOn;$("tToggle").textContent=tOn?"Pause":"Resume"});
+$("close").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if($("ov").classList.contains("on")){if(e.key==="Escape")close();else if(e.key===" "&&!$("reveal").hidden&&e.target.tagName!=="INPUT"){e.preventDefault();$("reveal").click()}}});
+document.querySelectorAll(".count button").forEach(b=>b.addEventListener("click",()=>{S.n=+b.dataset.n;scores();save()}));
+$("undo").addEventListener("click",()=>{const h=S.hist.pop();if(h){S.score[h[0]]-=h[1];scores();save()}});
+const toggleSound=()=>{S.sound=!S.sound;render();save()};
+$("soundBtn").addEventListener("click",toggleSound);$("qSound").addEventListener("click",toggleSound);
+$("finalBtn").addEventListener("click",openFinal);
+let armed=false;
+$("newBtn").addEventListener("click",()=>{if(!armed){armed=true;$("newBtn").textContent="Tap again to reset";setTimeout(()=>{armed=false;$("newBtn").textContent="New game"},3000);return}armed=false;$("newBtn").textContent="New game";newBoard();save();board();scores()});
+
+$("flash").addEventListener("click",flip);
+$("got").addEventListener("click",()=>mark(true));
+$("again").addEventListener("click",()=>mark(false));
+$("shuffle").addEventListener("click",()=>{const d=S.deck;d.left=shuffle(d.left);side=0;save();card()});
+$("restart").addEventListener("click",()=>{deckNew();card()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){S.filt=b.dataset.f;deckNew();card()}});
+document.addEventListener("keydown",e=>{if($("cards").hidden||$("ov").classList.contains("on")||e.target.tagName==="INPUT")return;if(e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowRight")mark(true);else if(e.key==="ArrowLeft")mark(false)});
+
+$("qchips").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){S.filt=b.dataset.f;save();quizNew()}});
+$("qz").addEventListener("click",e=>{const o=e.target.closest(".opt");if(o){answer(+o.dataset.k);return}if(e.target.closest("#qNext"))qNext();else if(e.target.closest("#qAgain"))quizNew();else if(e.target.closest("#qRetry")){const miss=Q.missed.slice();Q={list:miss.map(t=>makeQ(t)),i:0,score:0,streak:0,right:0,missed:[],over:false};quizDraw()}});
+$("qNew").addEventListener("click",quizNew);
+document.addEventListener("keydown",e=>{if($("quiz").hidden||e.target.tagName==="INPUT"||!Q||Q.over)return;if(/^[1-4]$/.test(e.key)){const q=Q.list[Q.i];if(!q.done)answer(+e.key-1)}else if((e.key==="Enter"||e.key===" ")&&Q.list[Q.i].done){e.preventDefault();qNext()}});
+
+load();
+$("foot").textContent=TERMS.length+" overloaded words + "+ORIG.length+" origin stories from Mr. B's Overloaded Words vocabulary list · Monsignor Donovan Catholic School · STREAM";
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+</body>
+</html>
